@@ -13,7 +13,9 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { CategoriesService } from '../catalog/categories.service';
 import { shopperOf } from '../pricing/pricing.service';
 import { PricingService } from '../pricing/pricing.service';
-import { imageDto } from '../products/product-mapping';
+import { isActive } from '../pricing/price-engine';
+import { bundleAvailability, bundleItemsStockInclude } from '../products/bundle-stock';
+import { imageDto, productImageUrl } from '../products/product-mapping';
 import { ProductCardsService, shopperVisible } from './product-cards.service';
 import { SearchProvider } from './search/search-provider';
 
@@ -36,6 +38,7 @@ const productPageInclude = {
   },
   images: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
   priceTiers: { orderBy: [{ minQuantity: 'asc' }] },
+  bundleItems: bundleItemsStockInclude,
 } satisfies Prisma.ProductInclude;
 
 /** Search, suggestions and product pages for shoppers. */
@@ -236,7 +239,11 @@ export class StorefrontCatalogService {
           const text = typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v);
           return { name: a.name, value: a.unit ? `${text} ${a.unit}` : text };
         }),
-      images: row.images.map(imageDto),
+      // A bundle without its own photos shows its items'.
+      images: (row.images.length > 0
+        ? row.images
+        : row.bundleItems.flatMap((b) => b.variant.images[0] ?? b.variant.product.images[0] ?? [])
+      ).map(imageDto),
       options: row.options.map((o) => ({
         id: o.id,
         name: o.name,
@@ -244,10 +251,11 @@ export class StorefrontCatalogService {
         values: o.values.map((v) => ({ id: v.id, value: v.value, position: v.position })),
       })),
       variants: row.variants.map((v) => {
-        const available = v.stockLevels.reduce(
-          (sum, l) => sum + l.quantityOnHand - l.reservedQuantity,
-          0,
-        );
+        const available =
+          row.type === 'BUNDLE'
+            ? (bundleAvailability(row.bundleItems) ?? Number.POSITIVE_INFINITY)
+            : v.stockLevels.reduce((sum, l) => sum + l.quantityOnHand - l.reservedQuantity, 0);
+        const tracked = row.type === 'BUNDLE' ? Number.isFinite(available) : v.trackInventory;
         return {
           id: v.id,
           sku: v.sku,
@@ -257,8 +265,8 @@ export class StorefrontCatalogService {
               .sort((a, b) => a.optionValue.option.position - b.optionValue.option.position)
               .map((ov) => [ov.optionValue.option.name, ov.optionValue.value]),
           ),
-          availableQuantity: v.trackInventory ? Math.max(available, 0) : null,
-          available: !v.trackInventory || available >= row.minOrderQuantity,
+          availableQuantity: tracked ? Math.max(available, 0) : null,
+          available: !tracked || available >= row.minOrderQuantity,
           weightGrams: v.weightGrams,
         };
       }),
@@ -287,6 +295,34 @@ export class StorefrontCatalogService {
       wishlisted: wishlisted > 0,
       seoTitle: row.seoTitle,
       seoDescription: row.seoDescription,
+      bundle: row.type === 'BUNDLE' ? bundleContents(row.bundleItems, now) : null,
     };
   }
+}
+
+/** A bundle's items with their current retail prices, and their total bought separately. */
+function bundleContents(
+  items: Prisma.BundleItemGetPayload<typeof bundleItemsStockInclude>[],
+  now: Date,
+): NonNullable<StorefrontProduct['bundle']> {
+  let separate = new Prisma.Decimal(0);
+  const rows = items.map((b) => {
+    const v = b.variant;
+    const unit =
+      v.salePrice && isActive({ startsAt: v.saleStartsAt, endsAt: v.saleEndsAt }, now)
+        ? v.salePrice
+        : v.regularPrice;
+    separate = separate.plus(unit.times(b.quantity));
+    const image = v.images[0] ?? v.product.images[0];
+    return {
+      productId: v.productId,
+      productName: v.product.name,
+      productSlug: v.product.slug,
+      variantTitle: v.title,
+      quantity: b.quantity,
+      imageUrl: image ? productImageUrl(image.id, image.thumbnailFileId, 'thumbnail') : null,
+      unitPrice: unit.toFixed(2),
+    };
+  });
+  return { items: rows, separatePrice: separate.toFixed(2) };
 }

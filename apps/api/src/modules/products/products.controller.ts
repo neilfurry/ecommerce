@@ -24,8 +24,13 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { type AuthenticatedUser, SELLER_ROLES } from '@marketplace/shared-types';
 import {
+  type AuthenticatedUser,
+  PLATFORM_STAFF_ROLES,
+  SELLER_ROLES,
+} from '@marketplace/shared-types';
+import {
+  bundleCandidateListSchema,
   customerPriceListSchema,
   priceQuoteLineSchema,
   productDetailSchema,
@@ -48,7 +53,11 @@ import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
 import { requireFile } from '../catalog/categories.controller';
 import { PricingService } from '../pricing/pricing.service';
 import { ProductImagesService } from './product-images.service';
+import { BundlesService } from './bundles.service';
 import {
+  AdminCreateBundleDto,
+  AdminUpdateBundleDto,
+  BundleCandidatesQueryDto,
   CreateProductDto,
   CustomerPriceInputDto,
   PricePreviewDto,
@@ -58,6 +67,7 @@ import {
   PutPriceTiersDto,
   ReorderProductImagesDto,
   ReviewProductDto,
+  SetBundleItemsDto,
   SetProductOptionsDto,
   UpdateProductDto,
   UpdateProductImageDto,
@@ -87,7 +97,71 @@ export class ProductsController {
     private readonly products: ProductsService,
     private readonly images: ProductImagesService,
     private readonly pricing: PricingService,
+    private readonly bundles: BundlesService,
   ) {}
+
+  // ---- Bundles ------------------------------------------------------------------------------
+
+  @Get('bundle-candidates')
+  @Roles(...SELLER_ROLES, ...PLATFORM_STAFF_ROLES)
+  @ApiOperation({
+    summary:
+      'Items that can go in a bundle (approved, active, not bundles). Sellers: their own; staff: sellerId (catalog.products.read)',
+  })
+  @ApiOkResponse({ schema: zodToOpenApi(bundleCandidateListSchema) })
+  bundleCandidates(
+    @Query() query: BundleCandidatesQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.bundles.candidates(user, query);
+  }
+
+  @Post('admin-bundles')
+  @RequirePermissions('catalog.products.review')
+  @ApiOperation({
+    summary:
+      "Staff: build a bundle from one seller's items on the seller's behalf (approved on creation)",
+  })
+  @ApiBody({ schema: AdminCreateBundleDto.openApiSchema })
+  @ApiCreatedResponse(detail)
+  adminCreateBundle(
+    @Body() body: AdminCreateBundleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @ReqContext() context: RequestContext,
+  ) {
+    return this.bundles.adminCreate(user, body, context);
+  }
+
+  @Patch(':id/admin-bundle')
+  @RequirePermissions('catalog.products.review')
+  @ApiOperation({ summary: "Staff: change a bundle's name, prices or items" })
+  @ApiBody({ schema: AdminUpdateBundleDto.openApiSchema })
+  @ApiOkResponse(detail)
+  adminUpdateBundle(
+    @Id() id: string,
+    @Body() body: AdminUpdateBundleDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @ReqContext() context: RequestContext,
+  ) {
+    return this.bundles.adminUpdate(user, id, body, context);
+  }
+
+  @Put(':id/bundle-items')
+  @RequirePermissions('seller.products.manage')
+  @ApiOperation({
+    summary:
+      "Set a bundle's items (the seller's approved products); an approved bundle goes back to review",
+  })
+  @ApiBody({ schema: SetBundleItemsDto.openApiSchema })
+  @ApiOkResponse(detail)
+  setBundleItems(
+    @Id() id: string,
+    @Body() body: SetBundleItemsDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @ReqContext() context: RequestContext,
+  ) {
+    return this.bundles.setItems(user, id, body, context);
+  }
 
   // ---- Lists ----------------------------------------------------------------------------------
 

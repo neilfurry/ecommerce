@@ -8,7 +8,7 @@ import {
   SHIPPING_METHOD_LABELS,
   type SellerOrderStatus,
 } from '@marketplace/shared-types';
-import type { SellerOrderDetail } from '@marketplace/validation';
+import type { OrderItemDto, SellerOrderDetail } from '@marketplace/validation';
 import type { ReactNode } from 'react';
 import { Badge } from '../components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/card';
@@ -113,6 +113,7 @@ export function SellerOrderView({
                     <p className="text-xs text-muted-foreground">
                       {item.variantTitle} · <span className="font-mono">{item.sku}</span>
                     </p>
+                    <BundleContents item={item} packing />
                     <p className="text-xs text-muted-foreground">
                       {item.quantity} × {formatMoney(item.unitPrice)}
                       {item.unitPrice !== item.regularUnitPrice && (
@@ -343,6 +344,38 @@ export function SellerOrderView({
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+/**
+ * What an ordered bundle contains. With `packing`, the totals to pack for the whole line
+ * (units per bundle × bundles ordered) and the SKUs.
+ */
+export function BundleContents({
+  item,
+  packing = false,
+}: {
+  item: Pick<OrderItemDto, 'bundleItems' | 'quantity'>;
+  packing?: boolean;
+}) {
+  if (!item.bundleItems?.length) return null;
+  return (
+    <div className="text-xs text-muted-foreground">
+      <p className="font-medium text-foreground">
+        {packing
+          ? `Bundle: pack for ${item.quantity} bundle${item.quantity === 1 ? '' : 's'}`
+          : 'Bundle contains'}
+      </p>
+      <ul className="list-disc pl-4" aria-label="Bundle contents">
+        {item.bundleItems.map((b) => (
+          <li key={b.sku}>
+            {packing ? b.quantity * item.quantity : b.quantity} × {b.productName}
+            {b.variantTitle !== 'Default' ? ` (${b.variantTitle})` : ''}
+            {packing ? <span className="font-mono"> · {b.sku}</span> : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

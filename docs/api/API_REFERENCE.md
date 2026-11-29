@@ -746,3 +746,25 @@ sellerOrderId?, body }`). Tickets outside the caller's scope are 404.
 (`reports.read`) and `GET /seller/reports/{sales|products|inventory|ratings|commissions|settlements}`
 (`seller.reports.read`) return `{ kpis, series, table }`; add `/export?format=csv|xlsx|pdf` to
 download. Defaults: the last 30 days, daily.
+
+## Bundles (after Phase 8)
+
+Decision: ADR 0040. A bundle is a product of `type: "BUNDLE"` with one variant (its SKU and
+price) and items from the same seller; its stock is its items' stock.
+
+| Method | Path                          | Access                                                                 | Notes                                                                                                                                                                                                                                                                                                   |
+| ------ | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/products`                   | `seller.products.manage`                                               | New `type: "STANDARD" \| "BUNDLE"` (default STANDARD; fixed after creation)                                                                                                                                                                                                                             |
+| PUT    | `/products/{id}/bundle-items` | `seller.products.manage`                                               | `{ items: [{ variantId, quantity 1–999 }] }`, 1–20 lines, each variant once, ≥ 2 units; own approved active standard products only (422). Changing an approved bundle's items sends it back to review. Options (`PUT /options`) and stock/weight fields of the bundle's variant are refused for bundles |
+| GET    | `/products/bundle-candidates` | seller roles; staff with `catalog.products.read` (`sellerId` required) | Items that can go in a bundle: `{ variantId, productId, productName, sku, variantTitle, thumbnailUrl, unitPrice, available }`, `search`, paginated                                                                                                                                                      |
+| POST   | `/products/admin-bundles`     | `catalog.products.review`                                              | `{ sellerId, storeId, categoryId, name, description?, sku, regularPrice, salePrice?, items }`: created ACTIVE (approved), audited                                                                                                                                                                       |
+| PATCH  | `/products/{id}/admin-bundle` | `catalog.products.review`                                              | `{ name?, regularPrice?, salePrice?, items? }`, no new review                                                                                                                                                                                                                                           |
+
+Responses: product summaries have `type`; product details have `bundle: { items[{ …, quantity,
+unitPrice, available, onSale }], separatePrice, available } | null`; `GET /products` and
+`/products/mine` accept `type`. Storefront: product cards `isBundle`; product pages
+`bundle: { items[{ productId, productName, productSlug, variantTitle, quantity, imageUrl,
+unitPrice }], separatePrice } | null` and the variant's `availableQuantity` is the bundles the
+items allow; search `inStock` uses the same rule. Orders: each item has `bundleItems[{
+productName, variantTitle, sku, quantity }]` (per bundle; empty for other items). Inventory
+movements on a bundle's variant answer 422.

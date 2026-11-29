@@ -317,6 +317,22 @@ export class CheckoutService {
           },
         });
         holds.push({ variantId: line.variant.id, quantity: line.quantity, orderItemId: item.id });
+        // A bundle: record what one unit contains (packing, and restocking a return item by
+        // item). The reservation below holds the items' stock, not the bundle's.
+        if (line.variant.product.type === 'BUNDLE') {
+          await tx.orderItemComponent.createMany({
+            data: line.variant.product.bundleItems.map((b, position) => ({
+              orderItemId: item.id,
+              productId: b.variant.productId,
+              variantId: b.variant.id,
+              sku: b.variant.sku,
+              productName: b.variant.product.name,
+              variantTitle: b.variant.title,
+              quantity: b.quantity,
+              position,
+            })),
+          });
+        }
 
         // Flash sale units: a guarded update, so the cap is never exceeded by parallel checkouts.
         if (line.price.flashSale) {

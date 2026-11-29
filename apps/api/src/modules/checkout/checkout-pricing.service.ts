@@ -30,6 +30,7 @@ import type {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { formatAddress } from '../addresses/addresses.service';
 import { availableOf, optionsOf, thumbnailOf } from '../cart/cart.service';
+import { bundleItemsStockInclude } from '../products/bundle-stock';
 import { PaymentsService } from '../orders/payments/payments.service';
 import { PricingService, shopperOf } from '../pricing/pricing.service';
 import { CommissionRulesService } from '../settings/commission-rules.service';
@@ -56,6 +57,7 @@ const variantInclude = {
     include: {
       store: { select: { id: true, name: true, slug: true } },
       images: { orderBy: { position: 'asc' }, take: 1 },
+      bundleItems: bundleItemsStockInclude,
     },
   },
 } satisfies Prisma.ProductVariantInclude;

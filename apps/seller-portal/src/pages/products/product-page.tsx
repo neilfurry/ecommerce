@@ -35,10 +35,11 @@ import {
   RotateCcwIcon,
   SendIcon,
 } from 'lucide-react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { ProductStatusBadge } from '../../components/catalog/product-status';
 import { showError } from '../../lib/errors';
 import { formatDateTime } from '../../lib/format';
+import { BundleTab } from './bundle-tab';
 import { DetailsTab } from './details-tab';
 import { PhotosTab } from './photos-tab';
 import { PricingTab } from './pricing-tab';
@@ -191,6 +192,7 @@ function Actions({ product }: { product: ProductDetail }) {
 
 export function ProductPage() {
   const { productId } = useParams();
+  const [params] = useSearchParams();
   const session = useSession();
   const product = useSellerProduct(productId);
   if (product.isPending) return <LoadingState />;
@@ -218,10 +220,14 @@ export function ProductPage() {
       />
       <StatusNotice product={p} />
       {editable || p.status === 'ARCHIVED' ? <Actions product={p} /> : null}
-      <Tabs defaultValue="details">
+      <Tabs defaultValue={params.get('tab') ?? 'details'}>
         <TabsList aria-label="Product sections" className="flex-wrap">
           <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="variants">Variants ({p.variants.length})</TabsTrigger>
+          {p.type === 'BUNDLE' ? (
+            <TabsTrigger value="bundle">Bundle items ({p.bundle?.items.length ?? 0})</TabsTrigger>
+          ) : (
+            <TabsTrigger value="variants">Variants ({p.variants.length})</TabsTrigger>
+          )}
           <TabsTrigger value="photos">Photos ({p.images.length})</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
@@ -229,9 +235,15 @@ export function ProductPage() {
         <TabsContent value="details">
           <DetailsTab product={p} editable={editable} />
         </TabsContent>
-        <TabsContent value="variants">
-          <VariantsTab product={p} editable={editable} />
-        </TabsContent>
+        {p.type === 'BUNDLE' ? (
+          <TabsContent value="bundle">
+            <BundleTab product={p} editable={editable} />
+          </TabsContent>
+        ) : (
+          <TabsContent value="variants">
+            <VariantsTab product={p} editable={editable} />
+          </TabsContent>
+        )}
         <TabsContent value="photos">
           <PhotosTab product={p} editable={editable} />
         </TabsContent>

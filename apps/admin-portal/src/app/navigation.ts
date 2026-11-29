@@ -27,6 +27,7 @@ import {
   Undo2Icon,
   BoxesIcon,
   FolderTreeIcon,
+  PackageIcon,
   PackageSearchIcon,
   TagIcon,
   BriefcaseBusinessIcon,
@@ -223,6 +224,12 @@ export function buildNavSections(
           to: '/catalog/products',
           label: 'Products',
           icon: PackageSearchIcon,
+          permission: 'catalog.products.read',
+        },
+        {
+          to: '/catalog/bundles',
+          label: 'Bundles',
+          icon: PackageIcon,
           permission: 'catalog.products.read',
         },
         {

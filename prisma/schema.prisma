@@ -978,6 +978,62 @@ enum ProductStatus {
   @@map("product_status")
 }
 
+/// What a product is: a normal item, or a bundle of other items sold at one price.
+enum ProductType {
+  /// A normal product with its own stock.
+  STANDARD
+  /// A fixed set of the same seller's items (bundle_items) sold together; it has one variant
+  /// with the bundle's price and no stock of its own: its stock is that of the items inside.
+  BUNDLE
+
+  @@map("product_type")
+}
+
+/// One item inside a bundle (a product of type BUNDLE): which variant, and how many of it per
+/// bundle. The variant belongs to the same seller and is not itself a bundle (trigger).
+model BundleItem {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  bundleId  String   @map("bundle_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  /// Units of the variant in one bundle (1 to 999).
+  quantity  Int
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  bundle  Product        @relation(fields: [bundleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([bundleId, variantId])
+  @@index([variantId])
+  @@map("bundle_items")
+}
+
+/// What one unit of an ordered bundle contained (immutable snapshot, trigger): packing lists,
+/// and putting stock back item by item when a bundle is returned.
+model OrderItemComponent {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  orderItemId  String   @map("order_item_id") @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  variantId    String   @map("variant_id") @db.Uuid
+  sku          String   @db.VarChar(64)
+  productName  String   @map("product_name") @db.VarChar(200)
+  variantTitle String   @map("variant_title") @db.VarChar(200)
+  /// Units per bundle; the order line's quantity times this is what ships.
+  quantity     Int
+  position     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  orderItem OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product   Product        @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([orderItemId])
+  @@index([productId])
+  @@index([variantId])
+  @@map("order_item_components")
+}
+
 /// A seller's product. Prices, stock and options live on its variants (at least one).
 model Product {
   id                        String        @id @default(uuid(7)) @db.Uuid
@@ -994,6 +1050,7 @@ model Product {
   /// Values of the category's attributes: { [attributeCode]: string | number | boolean }.
   attributeValues           Json          @default("{}") @map("attribute_values")
   status                    ProductStatus @default(DRAFT)
+  type                      ProductType   @default(STANDARD)
   currency                  String        @default("PHP") @db.Char(3)
   /// Smallest quantity per order for every buyer.
   minOrderQuantity          Int           @default(1) @map("min_order_quantity")
@@ -1024,27 +1081,30 @@ model Product {
   createdAt                 DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  seller           Seller            @relation(fields: [sellerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  store            Store             @relation(fields: [storeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  category         Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  brand            Brand?            @relation(fields: [brandId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  currencyRef      Currency          @relation(fields: [currency], references: [code], onDelete: Restrict, onUpdate: Cascade)
-  reviewedBy       User?             @relation("ProductReviewer", fields: [reviewedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  createdBy        User              @relation("ProductCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  options          ProductOption[]
-  variants         ProductVariant[]
-  images           ProductImage[]
-  events           ProductEvent[]
-  priceTiers       PriceTier[]
-  customerPrices   CustomerPrice[]
-  wishlistItems    WishlistItem[]
-  reviews          ProductReview[]
-  commissionRules  CommissionRule[]  @relation("ProductCommissionRules")
-  featured         FeaturedProduct?
-  flashSaleItems   FlashSaleItem[]
-  orderItems       OrderItem[]
-  couponProducts   CouponProduct[]
-  campaignProducts CampaignProduct[]
+  seller              Seller               @relation(fields: [sellerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  store               Store                @relation(fields: [storeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  category            Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  brand               Brand?               @relation(fields: [brandId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  currencyRef         Currency             @relation(fields: [currency], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  reviewedBy          User?                @relation("ProductReviewer", fields: [reviewedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy           User                 @relation("ProductCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  options             ProductOption[]
+  variants            ProductVariant[]
+  images              ProductImage[]
+  events              ProductEvent[]
+  priceTiers          PriceTier[]
+  customerPrices      CustomerPrice[]
+  wishlistItems       WishlistItem[]
+  reviews             ProductReview[]
+  commissionRules     CommissionRule[]     @relation("ProductCommissionRules")
+  featured            FeaturedProduct?
+  flashSaleItems      FlashSaleItem[]
+  orderItems          OrderItem[]
+  couponProducts      CouponProduct[]
+  campaignProducts    CampaignProduct[]
+  /// For a bundle: the items inside it.
+  bundleItems         BundleItem[]
+  orderItemComponents OrderItemComponent[]
 
   @@unique([storeId, slug])
   @@index([sellerId, status, updatedAt])
@@ -1056,6 +1116,7 @@ model Product {
   @@index([status, soldCount])
   @@index([status, ratingAverage])
   @@index([createdById])
+  @@index([type, status])
   @@map("products")
 }
 
@@ -1165,19 +1226,22 @@ model ProductVariant {
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  product        Product              @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  seller         Seller               @relation(fields: [sellerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  optionValues   VariantOptionValue[]
-  images         ProductImage[]
-  priceTiers     PriceTier[]
-  customerPrices CustomerPrice[]
-  stockLevels    StockLevel[]
-  movements      InventoryMovement[]
-  transferItems  StockTransferItem[]
-  reservations   StockReservation[]
-  cartItems      CartItem[]
-  flashSaleItems FlashSaleItem[]
-  orderItems     OrderItem[]
+  product             Product              @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  seller              Seller               @relation(fields: [sellerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  optionValues        VariantOptionValue[]
+  images              ProductImage[]
+  priceTiers          PriceTier[]
+  customerPrices      CustomerPrice[]
+  stockLevels         StockLevel[]
+  movements           InventoryMovement[]
+  transferItems       StockTransferItem[]
+  reservations        StockReservation[]
+  cartItems           CartItem[]
+  flashSaleItems      FlashSaleItem[]
+  orderItems          OrderItem[]
+  /// Bundles this variant is part of.
+  inBundles           BundleItem[]
+  orderItemComponents OrderItemComponent[]
 
   @@unique([sellerId, sku])
   @@unique([productId, optionKey])
@@ -2323,17 +2387,19 @@ model OrderItem {
   weightGrams       Int?     @map("weight_grams")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  order          Order              @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  sellerOrder    SellerOrder        @relation(fields: [sellerOrderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  product        Product            @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  variant        ProductVariant     @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  flashSaleItem  FlashSaleItem?     @relation(fields: [flashSaleItemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  commissionRule CommissionRule?    @relation(fields: [commissionRuleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  taxRule        TaxRule?           @relation(fields: [taxRuleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  order          Order                @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sellerOrder    SellerOrder          @relation(fields: [sellerOrderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product        Product              @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  variant        ProductVariant       @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  flashSaleItem  FlashSaleItem?       @relation(fields: [flashSaleItemId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  commissionRule CommissionRule?      @relation(fields: [commissionRuleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  taxRule        TaxRule?             @relation(fields: [taxRuleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   reservations   StockReservation[]
   review         ProductReview?
   returnItems    ReturnItem[]
-  campaign       Campaign?          @relation(fields: [campaignId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  /// For a bundle: what one unit contained when it was ordered.
+  components     OrderItemComponent[]
+  campaign       Campaign?            @relation(fields: [campaignId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([orderId])
   @@index([sellerOrderId])

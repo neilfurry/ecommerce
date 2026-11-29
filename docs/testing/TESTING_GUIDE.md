@@ -192,6 +192,18 @@ check (CI always runs it).
 | Backups restorable                  | `docker/production/ci/backup-restore.sh` (encrypted backup, write after backup, volume destroyed, restore, every table and a checksum identical, app healthy)                                                                                                                                                  |
 | Load and integrity under load       | CI job "Load test": `load/run.sh` with k6; thresholds p95 < 2 s and < 1% errors per scenario; `load/verify.sql` (see LOAD_TEST_REPORT.md)                                                                                                                                                                      |
 
+### Bundles (after Phase 8)
+
+| Requirement                                                                                                                           | Proven by                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Sellers build bundles from their own approved items; rules refused (other seller, one unit, duplicates, options, stock on the bundle) | `bundles.e2e-spec.ts`                                             |
+| Stock derived from the items on product pages, cards, search, cart                                                                    | `bundles.e2e-spec.ts`, `bundle-stock.spec.ts`, `bundles.test.tsx` |
+| Orders hold, ship and restock the items; no overselling with the same item bought alone; cancellation releases                        | `bundles.e2e-spec.ts`                                             |
+| An item off sale makes the bundle unavailable; changed items go back to review                                                        | `bundles.e2e-spec.ts`                                             |
+| Staff build and edit bundles for a seller                                                                                             | `bundles.e2e-spec.ts`                                             |
+| Database rules (same seller, type fixed)                                                                                              | `bundles.e2e-spec.ts`                                             |
+| Browser: create, approve, shopper sees contents and saving, adds to cart                                                              | Playwright `bundles.spec.ts`                                      |
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request:

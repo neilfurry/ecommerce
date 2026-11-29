@@ -1,4 +1,10 @@
 import {
+  type AdminCreateBundleRequest,
+  type AdminUpdateBundleRequest,
+  type BundleCandidateList,
+  bundleCandidateListSchema,
+  type BundleCandidatesQuery,
+  type SetBundleItemsRequest,
   type BrandDto,
   type BrandList,
   brandListSchema,
@@ -115,6 +121,19 @@ export function createSellerCatalogClient(request: Request) {
         request(product(productId), { method: 'PATCH', body, ...detail }),
       setOptions: (productId: string, body: SetProductOptionsRequest): Promise<ProductDetail> =>
         request(product(productId, '/options'), { method: 'PUT', body, ...detail }),
+      /** A bundle's items (the whole list). */
+      setBundleItems: (productId: string, body: SetBundleItemsRequest): Promise<ProductDetail> =>
+        request(product(productId, '/bundle-items'), { method: 'PUT', body, ...detail }),
+      /** Own items that can go in a bundle. */
+      bundleCandidates: (
+        query: Partial<BundleCandidatesQuery>,
+        signal?: AbortSignal,
+      ): Promise<BundleCandidateList> =>
+        request('/products/bundle-candidates', {
+          query: asQuery(query),
+          schema: bundleCandidateListSchema,
+          signal,
+        }),
       updateVariant: (
         productId: string,
         variantId: string,
@@ -328,6 +347,20 @@ export function createAdminCatalogClient(request: Request) {
           body: { reason },
           ...detail,
         }),
+      /** A seller's items that can go in a bundle. */
+      bundleCandidates: (
+        query: Partial<BundleCandidatesQuery> & { sellerId: string },
+        signal?: AbortSignal,
+      ): Promise<BundleCandidateList> =>
+        request('/products/bundle-candidates', {
+          query: asQuery(query),
+          schema: bundleCandidateListSchema,
+          signal,
+        }),
+      createBundle: (body: AdminCreateBundleRequest): Promise<ProductDetail> =>
+        request('/products/admin-bundles', { method: 'POST', body, ...detail }),
+      updateBundle: (productId: string, body: AdminUpdateBundleRequest): Promise<ProductDetail> =>
+        request(`/products/${id(productId)}/admin-bundle`, { method: 'PATCH', body, ...detail }),
     },
     inventoryOverview: (
       query: { page?: number; pageSize?: number; search?: string },

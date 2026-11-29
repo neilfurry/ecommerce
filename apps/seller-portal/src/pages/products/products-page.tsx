@@ -7,6 +7,7 @@ import {
 import {
   Alert,
   AlertDescription,
+  Badge,
   Button,
   DataTable,
   type DataTableColumn,
@@ -66,6 +67,11 @@ export function ProductsPage() {
             >
               {p.name}
             </Link>
+            {p.type === 'BUNDLE' ? (
+              <Badge variant="secondary" className="ml-2">
+                Bundle
+              </Badge>
+            ) : null}
             <p className="truncate text-xs text-muted-foreground">
               {p.category.path.join(' › ')} · {p.storeName}
             </p>
@@ -84,7 +90,12 @@ export function ProductsPage() {
             : `${formatMoney(p.priceRange.min, p.currency)} – ${formatMoney(p.priceRange.max, p.currency)}`
           : '—',
     },
-    { id: 'variants', header: 'Variants', hideOnMobile: true, cell: (p) => p.variantCount },
+    {
+      id: 'variants',
+      header: 'Variants',
+      hideOnMobile: true,
+      cell: (p) => (p.type === 'BUNDLE' ? '—' : p.variantCount),
+    },
     { id: 'stock', header: 'Available', cell: (p) => p.totalAvailable },
     {
       id: 'updated',
@@ -106,11 +117,18 @@ export function ProductsPage() {
         description="Your catalog. New products and content changes are checked by the marketplace before shoppers see them."
         actions={
           canEdit && verified ? (
-            <Button asChild>
-              <Link to="/products/new">
-                <PlusIcon /> Add product
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link to="/products/new?type=bundle">
+                  <PackageIcon /> Create bundle
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link to="/products/new">
+                  <PlusIcon /> Add product
+                </Link>
+              </Button>
+            </div>
           ) : null
         }
       />

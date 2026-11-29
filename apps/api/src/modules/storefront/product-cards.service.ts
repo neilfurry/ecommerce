@@ -3,6 +3,11 @@ import { Prisma } from '@marketplace/database';
 import type { ProductCard } from '@marketplace/validation';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { isActive } from '../pricing/price-engine';
+import {
+  bundleAvailability,
+  bundleFallbackImage,
+  bundleItemsStockInclude,
+} from '../products/bundle-stock';
 import { productImageUrl } from '../products/product-mapping';
 
 /** What shoppers may see: approved products of verified sellers, in open stores and active categories. */
@@ -18,6 +23,7 @@ const cardInclude = (now: Date) =>
     store: { select: { name: true, slug: true } },
     brand: { select: { name: true } },
     images: { orderBy: { position: 'asc' }, take: 1 },
+    bundleItems: bundleItemsStockInclude,
     variants: {
       where: { status: 'ACTIVE' },
       include: {
@@ -98,9 +104,12 @@ export class ProductCardsService {
         (sum, l) => sum + l.quantityOnHand - l.reservedQuantity,
         0,
       );
-      if (!v.trackInventory || available >= r.minOrderQuantity) inStock = true;
+      if (r.type === 'BUNDLE') {
+        const units = bundleAvailability(r.bundleItems);
+        if (units === null || units >= r.minOrderQuantity) inStock = true;
+      } else if (!v.trackInventory || available >= r.minOrderQuantity) inStock = true;
     }
-    const image = r.images[0];
+    const image = r.images[0] ?? bundleFallbackImage(r.bundleItems);
     return {
       id: r.id,
       name: r.name,
@@ -118,6 +127,7 @@ export class ProductCardsService {
       soldCount: r.soldCount,
       inStock,
       flashSale: flash,
+      isBundle: r.type === 'BUNDLE',
     };
   }
 }

@@ -824,8 +824,17 @@ export class InventoryService {
   }
 
   private async trackedVariant(sellerId: string, id: string, path: string) {
-    const variant = await this.prisma.productVariant.findFirst({ where: { id, sellerId } });
+    const variant = await this.prisma.productVariant.findFirst({
+      where: { id, sellerId },
+      include: { product: { select: { type: true } } },
+    });
     if (!variant) throw invalid('Choose one of your product variants.', path);
+    if (variant.product.type === 'BUNDLE') {
+      throw invalid(
+        `${variant.sku} is a bundle: its stock is that of its items. Add stock to the items instead.`,
+        path,
+      );
+    }
     if (!variant.trackInventory) throw invalid(`${variant.sku} does not track stock.`, path);
     return variant;
   }

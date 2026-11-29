@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  setBundleItemsSchema,
   createCategorySchema,
   createProductSchema,
   customerPriceInputSchema,
@@ -189,6 +190,39 @@ describe('inventory contracts', () => {
           { variantId: UUID2, quantity: 2 },
         ],
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe('bundle items', () => {
+  const v1 = '0192f0a4-7b7c-7cc4-9a51-1f3a2b4c5d6e';
+  const v2 = '0192f0a4-7b7c-7cc4-9a51-1f3a2b4c5d6f';
+  it('needs at least 2 units in total, each item once', () => {
+    expect(
+      setBundleItemsSchema.safeParse({ items: [{ variantId: v1, quantity: 2 }] }).success,
+    ).toBe(true);
+    expect(
+      setBundleItemsSchema.safeParse({ items: [{ variantId: v1, quantity: 1 }] }).success,
+    ).toBe(false);
+    expect(
+      setBundleItemsSchema.safeParse({
+        items: [
+          { variantId: v1, quantity: 1 },
+          { variantId: v1, quantity: 1 },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      setBundleItemsSchema.safeParse({
+        items: [
+          { variantId: v1, quantity: 1 },
+          { variantId: v2, quantity: '3' },
+        ],
+      }).data?.items[1]?.quantity,
+    ).toBe(3);
+    expect(setBundleItemsSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(
+      setBundleItemsSchema.safeParse({ items: [{ variantId: v1, quantity: 1000 }] }).success,
     ).toBe(false);
   });
 });

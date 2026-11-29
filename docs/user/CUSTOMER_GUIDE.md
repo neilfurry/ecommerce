@@ -20,6 +20,9 @@ For customers of the marketplace at `https://shop.<your-domain>`.
 - A product page shows the price (VAT-inclusive), stock, variants, delivery estimate,
   reviews and the store's rating. Add items to your **wishlist** to buy later.
 - Approved wholesale customers see wholesale prices and minimum quantities.
+- **Bundles** (marked _Bundle_) are several items sold together at one price. The product page
+  lists what is inside and how much you save compared with buying them separately; you add the
+  bundle to your cart as one item. A bundle is returned as a whole.
 
 ## 3. Cart and checkout
 

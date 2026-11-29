@@ -46,6 +46,12 @@ Five failed passwords lock the account for 15 minutes.
   photos and price, then **Approve** or **Reject** with a reason. Edits to approved content go
   back to review.
 - _Take down_ removes a live product that breaks the rules.
+- **Bundles** (_Catalog › Bundles_) lists every seller's bundles (products that sell several of
+  one seller's items at one price). Seller bundles are approved in the normal queue; the review
+  page shows what is inside. _Create bundle_ builds one for a seller: find the seller, choose
+  the store and category, name, SKU and price, then add that seller's items. It is approved on
+  creation and the seller can see and edit it. Edit (pencil) changes its name, prices or items
+  without a new review. You need `catalog.products.review`.
 
 ### Orders (Orders, Shipping)
 

@@ -290,6 +290,53 @@ export function ProductReviewPage() {
           ) : null}
         </CardContent>
       </Card>
+      {p.bundle ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Bundle items</h2>
+            </CardTitle>
+            <CardDescription>
+              One bundle contains these items. Bought separately they cost{' '}
+              {formatMoney(p.bundle.separatePrice, p.currency)}; stock allows{' '}
+              {p.bundle.available === null ? 'unlimited' : p.bundle.available} bundles.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table aria-label="Bundle items">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Item</TableHead>
+                  <TableHead>SKU</TableHead>
+                  <TableHead>Per bundle</TableHead>
+                  <TableHead>Price each</TableHead>
+                  <TableHead>Available</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {p.bundle.items.map((i) => (
+                  <TableRow key={i.variantId}>
+                    <TableCell>
+                      <Link
+                        to={`/catalog/products/${i.productId}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {i.productName}
+                      </Link>
+                      {i.variantTitle !== 'Default' ? ` · ${i.variantTitle}` : ''}
+                      {!i.onSale ? ' (not on sale)' : ''}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{i.sku}</TableCell>
+                    <TableCell>{i.quantity}</TableCell>
+                    <TableCell>{formatMoney(i.unitPrice, p.currency)}</TableCell>
+                    <TableCell>{i.available === null ? 'Not tracked' : i.available}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

@@ -49,6 +49,24 @@ at any time; their access ends immediately. Turn on two-step verification for yo
 3. _Submit for approval_. The marketplace approves it or tells you what to fix. Changes to an
    approved product's content go back to review; price and stock changes do not.
 
+**Bundles (packages).** Sell several of your items together at one price, e.g. "Breakfast
+Pack: 2 × rice + 1 × coffee":
+
+1. _Products › Create bundle_: name, category, description, SKU and the **bundle price**.
+2. On the bundle's **Bundle items** tab, search your active products, _Add_ each one and set
+   how many go in one bundle (at least 2 units in total). The tab shows what the items cost
+   bought separately, the customer's saving (or a warning if the bundle costs more) and how
+   many bundles your stock allows. _Save items_.
+3. Add a photo and _Submit for approval_ as for any product.
+
+A bundle has no stock of its own: each order takes stock from the items inside, so it sells
+out when any item runs out, and buying an item on its own uses the same stock. If an item is
+hidden or archived, the bundle cannot be bought until you show the item again or remove it.
+Changing the items of an approved bundle sends it back to review; its price can change any
+time on the _Pricing_ tab. Orders show what to pack for each bundle; returns put each item
+back in stock. The marketplace team may also create a bundle from your items for you; it
+appears in your products and you can edit it.
+
 ## 6. Orders
 
 1. New orders appear in _Orders_ (tabs: New, To ship, Shipped, Completed, Cancelled, Returns).

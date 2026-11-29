@@ -115,6 +115,7 @@ export class ProductsService {
       ...(query.storeId ? { storeId: query.storeId } : {}),
       ...(query.categoryId ? { categoryId: query.categoryId } : {}),
       ...(query.brandId ? { brandId: query.brandId } : {}),
+      ...(query.type ? { type: query.type } : {}),
       ...(query.search
         ? {
             OR: [
@@ -199,6 +200,7 @@ export class ProductsService {
             seoTitle: input.seoTitle ?? null,
             seoDescription: input.seoDescription ?? null,
             seoKeywords: input.seoKeywords ?? null,
+            type: input.type ?? 'STANDARD',
             createdById: user.id,
             variants: {
               create: {
@@ -218,7 +220,7 @@ export class ProductsService {
             actorId: user.id,
             entityType: 'product',
             entityId: created.id,
-            metadata: { sellerId, sku: input.sku },
+            metadata: { sellerId, sku: input.sku, type: input.type ?? 'STANDARD' },
           },
           context,
           tx,
@@ -332,6 +334,9 @@ export class ProductsService {
     const { sellerId } = this.assertCanEdit(user);
     const product = await this.findOwn(sellerId, id);
     if (product.status === 'ARCHIVED') throw conflict('Restore the product before editing it.');
+    if (product.type === 'BUNDLE') {
+      throw conflict('A bundle has no options: its items are chosen in "Bundle items".');
+    }
     const wanted = input.options.map((o) => ({
       name: o.name.trim(),
       values: o.values.map((v) => v.trim()),
@@ -493,6 +498,16 @@ export class ProductsService {
       where: { id: variantId, productId },
     });
     if (!variant) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Variant not found.');
+    if (product.type === 'BUNDLE') {
+      const fixed = ['trackInventory', 'weightGrams', 'lengthCm', 'widthCm', 'heightCm', 'status'];
+      const touched = fields.filter((f) => fixed.includes(f));
+      if (touched.length > 0) {
+        throw invalid(
+          'A bundle’s stock and weight come from its items; only its SKU and prices can change.',
+          touched[0]!,
+        );
+      }
+    }
 
     const regular =
       input.regularPrice !== undefined
@@ -900,6 +915,18 @@ export class ProductsService {
     if (row.images.length === 0) missing.push('Add at least one photo');
     if (!row.variants.some((v) => v.status === 'ACTIVE'))
       missing.push('Keep at least one variant active');
+    if (row.type === 'BUNDLE') {
+      // A bundle describes its items: the category's item attributes are not asked for.
+      const units = row.bundleItems.reduce((n, b) => n + b.quantity, 0);
+      if (units < 2) missing.push('Add the bundle’s items (at least 2 units in total)');
+      if (
+        row.bundleItems.some(
+          (b) => b.variant.status !== 'ACTIVE' || b.variant.product.status !== 'ACTIVE',
+        )
+      )
+        missing.push('Remove the items that are no longer on sale');
+      return missing;
+    }
     const values = (row.attributeValues ?? {}) as Record<string, unknown>;
     const attrs =
       attributes ?? (await this.categories.effectiveAttributes(row.categoryId)).attributes;

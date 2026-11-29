@@ -15,6 +15,7 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
+  BundleContents,
   Breadcrumbs,
   Button,
   Card,
@@ -234,6 +235,7 @@ export function OrderPage() {
                               ? ' (flash sale)'
                               : ''}
                         </p>
+                        <BundleContents item={item} />
                         {['PLACED', 'COMPLETED'].includes(o.status) &&
                         !['CANCELLED', 'RETURNED_TO_SELLER', 'AWAITING_PAYMENT'].includes(
                           so.status,

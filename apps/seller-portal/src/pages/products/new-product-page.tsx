@@ -28,12 +28,17 @@ import {
 import { type CreateProductRequest, createProductSchema } from '@marketplace/validation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { BrandPicker } from '../../components/catalog/brand-picker';
 import { CategorySelect } from '../../components/catalog/category-select';
 
-/** Step one: the basics and one price. Options, photos and pricing follow on the product page. */
+/**
+ * Step one: the basics and one price. Options, photos and pricing follow on the product page.
+ * With ?type=bundle it creates a bundle: its items are chosen next, on the bundle's page.
+ */
 export function NewProductPage() {
+  const [params] = useSearchParams();
+  const bundle = params.get('type') === 'bundle';
   const stores = useMyStores();
   const create = useCreateProduct();
   const navigate = useNavigate();
@@ -50,6 +55,7 @@ export function NewProductPage() {
       regularPrice: '',
       specifications: [],
       attributeValues: {},
+      type: bundle ? 'BUNDLE' : 'STANDARD',
     },
   });
   const storeList = stores.data?.stores.filter((s) => s.status !== 'SUSPENDED') ?? [];
@@ -61,11 +67,13 @@ export function NewProductPage() {
   const submit = form.handleSubmit(async (values) => {
     setFormError(null);
     try {
-      const product = await create.mutateAsync(values);
+      const product = await create.mutateAsync({ ...values, type: bundle ? 'BUNDLE' : 'STANDARD' });
       toast.success('Draft saved', {
-        description: 'Add photos, options and prices, then submit it for approval.',
+        description: bundle
+          ? 'Now choose the items that go in the bundle, add a photo and submit it for approval.'
+          : 'Add photos, options and prices, then submit it for approval.',
       });
-      void navigate(`/products/${product.id}`);
+      void navigate(`/products/${product.id}${bundle ? '?tab=bundle' : ''}`);
     } catch (error) {
       setFormError(applyApiErrors(form, error));
     }
@@ -73,10 +81,19 @@ export function NewProductPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Breadcrumbs items={[{ label: 'Products', to: '/products' }, { label: 'Add product' }]} />
+      <Breadcrumbs
+        items={[
+          { label: 'Products', to: '/products' },
+          { label: bundle ? 'Create bundle' : 'Add product' },
+        ]}
+      />
       <PageHeader
-        title="Add product"
-        description="Start with the basics. You can add sizes, colours and photos next."
+        title={bundle ? 'Create bundle' : 'Add product'}
+        description={
+          bundle
+            ? 'A bundle sells several of your items together at one price, like a starter pack or a gift set. Start with its name and price; you choose the items next.'
+            : 'Start with the basics. You can add sizes, colours and photos next.'
+        }
       />
       <Form {...form}>
         <form onSubmit={submit} noValidate className="space-y-6">
@@ -121,9 +138,12 @@ export function NewProductPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Product name</FormLabel>
+                    <FormLabel>{bundle ? 'Bundle name' : 'Product name'}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="e.g. Sinandomeng Rice 25 kg" />
+                      <Input
+                        {...field}
+                        placeholder={bundle ? 'e.g. Breakfast Pack' : 'e.g. Sinandomeng Rice 25 kg'}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -184,8 +204,9 @@ export function NewProductPage() {
                 <h2>Price and SKU</h2>
               </CardTitle>
               <CardDescription>
-                For products with sizes or colours, this is the first variant; you set each one
-                later.
+                {bundle
+                  ? 'What customers pay for the whole bundle. You will see what the items cost separately once you add them.'
+                  : 'For products with sizes or colours, this is the first variant; you set each one later.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -210,7 +231,7 @@ export function NewProductPage() {
                 name="regularPrice"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Regular price (₱)</FormLabel>
+                    <FormLabel>{bundle ? 'Bundle price (₱)' : 'Regular price (₱)'}</FormLabel>
                     <FormControl>
                       <Input {...field} inputMode="decimal" placeholder="500.00" />
                     </FormControl>

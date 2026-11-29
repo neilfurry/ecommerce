@@ -29,6 +29,14 @@ export interface ReserveInput {
   expiresAt?: Date | null;
 }
 
+const unavailable = (sku: string) =>
+  new ApiException(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    'VALIDATION_FAILED',
+    'An item is not available.',
+    [{ path: 'items', message: `${sku} is not available` }],
+  );
+
 const include = {
   variant: { select: { id: true, sku: true, title: true } },
   warehouse: { select: { id: true, name: true, code: true } },
@@ -89,30 +97,70 @@ export class ReservationsService {
     if (expiresAt === null && input.items.some((i) => !i.orderItemId)) {
       throw new Error('Holds without an expiry must belong to order items.');
     }
-    // Same variant twice is one line; a fixed order prevents deadlocks between checkouts.
-    const merged = new Map<string, { quantity: number; orderItemId?: string }>();
+    // A bundle holds the stock of the items inside it (its own variant has none): it is
+    // replaced by its items, each times the bundle quantity, for the same order item.
+    const expanded: { variantId: string; quantity: number; orderItemId?: string }[] = [];
     for (const item of input.items) {
-      const current = merged.get(item.variantId);
-      merged.set(item.variantId, {
+      const bundle = await tx.productVariant.findUnique({
+        where: { id: item.variantId },
+        select: {
+          sku: true,
+          status: true,
+          product: {
+            select: {
+              type: true,
+              status: true,
+              bundleItems: { select: { variantId: true, quantity: true } },
+            },
+          },
+        },
+      });
+      if (bundle?.product.type !== 'BUNDLE') {
+        expanded.push(item);
+        continue;
+      }
+      if (
+        bundle.status !== 'ACTIVE' ||
+        bundle.product.status !== 'ACTIVE' ||
+        bundle.product.bundleItems.length === 0
+      ) {
+        throw unavailable(bundle.sku);
+      }
+      for (const part of bundle.product.bundleItems) {
+        expanded.push({
+          variantId: part.variantId,
+          quantity: part.quantity * item.quantity,
+          orderItemId: item.orderItemId,
+        });
+      }
+    }
+
+    // Same variant twice for the same order item is one line (a variant can be in an order
+    // on its own and inside a bundle: separate holds); variant order prevents deadlocks.
+    const merged = new Map<string, { variantId: string; quantity: number; orderItemId?: string }>();
+    for (const item of expanded) {
+      const key = `${item.variantId}:${item.orderItemId ?? ''}`;
+      const current = merged.get(key);
+      merged.set(key, {
+        variantId: item.variantId,
         quantity: (current?.quantity ?? 0) + item.quantity,
-        orderItemId: item.orderItemId ?? current?.orderItemId,
+        orderItemId: item.orderItemId,
       });
     }
-    const items = [...merged].sort(([a], [b]) => a.localeCompare(b));
+    const items = [...merged.values()].sort(
+      (a, b) =>
+        a.variantId.localeCompare(b.variantId) ||
+        (a.orderItemId ?? '').localeCompare(b.orderItemId ?? ''),
+    );
 
     const created: string[] = [];
-    for (const [variantId, { quantity, orderItemId }] of items) {
+    for (const { variantId, quantity, orderItemId } of items) {
       const variant = await tx.productVariant.findUnique({
         where: { id: variantId },
         include: { product: { select: { status: true } } },
       });
       if (!variant || variant.status !== 'ACTIVE' || variant.product.status !== 'ACTIVE') {
-        throw new ApiException(
-          HttpStatus.UNPROCESSABLE_ENTITY,
-          'VALIDATION_FAILED',
-          'An item is not available.',
-          [{ path: 'items', message: `${variant?.sku ?? variantId} is not available` }],
-        );
+        throw unavailable(variant?.sku ?? variantId);
       }
       if (!variant.trackInventory) continue;
       created.push(
