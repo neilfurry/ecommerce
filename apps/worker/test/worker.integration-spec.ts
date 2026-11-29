@@ -214,7 +214,7 @@ describe('Worker (integration, real Redis + BullMQ)', () => {
         .map((r) => JSON.parse(r) as { to: string; body: string })
         .find((m) => m.to === mobile);
     }, 5_000);
-    expect(entry.body).toMatch(/^482913 is your Marketplace code/);
+    expect(entry.body).toMatch(/^482913 is your We Provide code/);
     // The code is not kept in the job result.
     expect(JSON.stringify((await notificationsQueue.getJob(job.id!))?.returnvalue)).not.toContain(
       '482913',
