@@ -7,13 +7,14 @@ import { PricingController } from '../pricing/pricing.controller';
 import { PricingService } from '../pricing/pricing.service';
 import { ProductImagesService } from './product-images.service';
 import { ProductsController } from './products.controller';
+import { BundlesService } from './bundles.service';
 import { ProductsService } from './products.service';
 
 /** Products, variants, photos and pricing (they share the product ownership checks). */
 @Module({
   imports: [FilesModule, CatalogModule, NotificationsModule, UploadLimitsModule],
   controllers: [ProductsController, PricingController],
-  providers: [ProductsService, ProductImagesService, PricingService],
+  providers: [ProductsService, BundlesService, ProductImagesService, PricingService],
   exports: [ProductsService, PricingService],
 })
 export class ProductsModule {}

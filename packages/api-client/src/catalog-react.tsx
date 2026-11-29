@@ -6,6 +6,10 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  AdminCreateBundleRequest,
+  AdminUpdateBundleRequest,
+  BundleCandidatesQuery,
+  SetBundleItemsRequest,
   BrandListQuery,
   CreateBrandRequest,
   CreateCategoryRequest,
@@ -140,6 +144,34 @@ export function useSetProductOptions() {
     ({ productId, body }: { productId: string; body: SetProductOptionsRequest }) =>
       client.seller.products.setOptions(productId, body),
   );
+}
+
+export function useSetBundleItems() {
+  const client = useApiClient();
+  return useProductMutation(
+    ({ productId, body }: { productId: string; body: SetBundleItemsRequest }) =>
+      client.seller.products.setBundleItems(productId, body),
+  );
+}
+
+/** Items that can go in a bundle: the seller's own, or (staff) the given seller's. */
+export function useBundleCandidates(
+  query: Partial<BundleCandidatesQuery>,
+  options: { admin?: boolean; enabled?: boolean } = {},
+) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: ['bundle-candidates', options.admin ? 'admin' : 'seller', query] as const,
+    queryFn: ({ signal }) =>
+      options.admin
+        ? client.admin.catalog.products.bundleCandidates(
+            { ...query, sellerId: query.sellerId ?? '' },
+            signal,
+          )
+        : client.seller.products.bundleCandidates(query, signal),
+    enabled: options.enabled ?? true,
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useUpdateVariant() {
@@ -468,6 +500,16 @@ export function useProductModeration() {
     takeDown: useMutation({
       mutationFn: ({ productId, reason }: { productId: string; reason: string }) =>
         client.admin.catalog.products.takeDown(productId, reason),
+      onSuccess,
+    }),
+    createBundle: useMutation({
+      mutationFn: (body: AdminCreateBundleRequest) =>
+        client.admin.catalog.products.createBundle(body),
+      onSuccess,
+    }),
+    updateBundle: useMutation({
+      mutationFn: ({ productId, body }: { productId: string; body: AdminUpdateBundleRequest }) =>
+        client.admin.catalog.products.updateBundle(productId, body),
       onSuccess,
     }),
   };

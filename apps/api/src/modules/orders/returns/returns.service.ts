@@ -25,7 +25,7 @@ import { applyStockChange, recordLedger } from '../../inventory/stock-ledger';
 import { PlatformSettingsService } from '../../settings/platform-settings.service';
 import { refundDto, refundInclude, shipmentDto } from '../order-mapping';
 import { OrderNotifier } from '../order-notifier.service';
-import { restockItemsInTx } from '../order-stock';
+import { restockItemsInTx, shippedUnitsInTx } from '../order-stock';
 import { RefundsService } from '../refunds/refunds.service';
 
 type Tx = Prisma.TransactionClient;
@@ -483,30 +483,35 @@ export class ReturnsService {
     }
     await this.prisma.$transaction(async (tx) => {
       for (const ri of row.items) {
-        const source = await tx.stockReservation.findFirst({
-          where: { orderItemId: ri.orderItemId, status: 'CONVERTED' },
-          orderBy: { convertedAt: 'desc' },
-        });
-        if (!source) continue; // untracked stock
-        const after = await applyStockChange(tx, source.stockLevelId, { onHand: -ri.quantity });
-        if (!after) {
-          throw new ApiException(
-            HttpStatus.CONFLICT,
-            'INSUFFICIENT_STOCK',
-            `Not enough stock of ${ri.orderItem.productName} for the replacement.`,
-          );
+        // A bundle is replaced item by item.
+        for (const unit of await shippedUnitsInTx(tx, ri.orderItemId, ri.quantity)) {
+          const source = await tx.stockReservation.findFirst({
+            where: { orderItemId: ri.orderItemId, variantId: unit.variantId, status: 'CONVERTED' },
+            orderBy: { convertedAt: 'desc' },
+          });
+          if (!source) continue; // untracked stock
+          const after = await applyStockChange(tx, source.stockLevelId, {
+            onHand: -unit.quantity,
+          });
+          if (!after) {
+            throw new ApiException(
+              HttpStatus.CONFLICT,
+              'INSUFFICIENT_STOCK',
+              `Not enough stock of ${ri.orderItem.productName} for the replacement.`,
+            );
+          }
+          await recordLedger(tx, {
+            sellerId: source.sellerId,
+            warehouseId: source.warehouseId,
+            variantId: source.variantId,
+            stockLevelId: source.stockLevelId,
+            type: 'SALE',
+            quantityChange: -unit.quantity,
+            after,
+            reason: `Replacement for return ${row.number}`,
+            actorId: user.id,
+          });
         }
-        await recordLedger(tx, {
-          sellerId: source.sellerId,
-          warehouseId: source.warehouseId,
-          variantId: source.variantId,
-          stockLevelId: source.stockLevelId,
-          type: 'SALE',
-          quantityChange: -ri.quantity,
-          after,
-          reason: `Replacement for return ${row.number}`,
-          actorId: user.id,
-        });
       }
       await tx.shipment.create({
         data: {

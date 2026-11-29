@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   HeartIcon,
   ImageIcon,
+  PackageIcon,
   PackageXIcon,
   ShoppingCartIcon,
   StoreIcon,
@@ -37,6 +38,7 @@ import { Countdown } from '../../components/shop/countdown';
 import { QuantityInput } from '../../components/shop/quantity-input';
 import { RatingSummary, Stars } from '../../components/shop/rating';
 import { useShoppingCart } from '../../hooks/use-shopping-cart';
+import { productPath } from '../../lib/paths';
 
 function Gallery({
   product,
@@ -423,6 +425,8 @@ export function ProductPage() {
             <PriceBox line={line} currency="PHP" />
           )}
 
+          {p.bundle ? <BundleBox bundle={p.bundle} price={line?.unitPrice ?? null} /> : null}
+
           {p.wholesale ? (
             <div className="rounded-lg border bg-muted/40 p-4">
               <p className="mb-2 text-sm font-semibold">
@@ -596,5 +600,57 @@ export function ProductPage() {
 
       <Reviews product={p} />
     </div>
+  );
+}
+
+/** A bundle: what is inside, and what it saves against buying the items one by one. */
+function BundleBox({
+  bundle,
+  price,
+}: {
+  bundle: NonNullable<StorefrontProduct['bundle']>;
+  price: string | null;
+}) {
+  const separate = Number(bundle.separatePrice);
+  const saving = price !== null ? separate - Number(price) : 0;
+  return (
+    <section aria-labelledby="bundle-heading" className="rounded-lg border bg-muted/40 p-4">
+      <h2 id="bundle-heading" className="mb-2 flex items-center gap-2 text-sm font-semibold">
+        <PackageIcon className="size-4" aria-hidden="true" /> What&rsquo;s in this bundle
+      </h2>
+      <ul className="space-y-2">
+        {bundle.items.map((item) => (
+          <li key={`${item.productId}-${item.variantTitle}`} className="flex items-center gap-3">
+            {item.imageUrl ? (
+              <img src={item.imageUrl} alt="" className="size-10 rounded border object-cover" />
+            ) : (
+              <div className="size-10 rounded border bg-muted" aria-hidden="true" />
+            )}
+            <div className="min-w-0 flex-1 text-sm">
+              <Link
+                to={productPath({ id: item.productId, slug: item.productSlug })}
+                className="font-medium hover:underline"
+              >
+                {item.quantity} × {item.productName}
+              </Link>
+              {item.variantTitle !== 'Default' ? (
+                <span className="text-muted-foreground"> · {item.variantTitle}</span>
+              ) : null}
+            </div>
+            <span className="text-sm text-muted-foreground">
+              {formatMoney(item.unitPrice)} each
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm">
+        Bought separately: <span className="line-through">{formatMoney(bundle.separatePrice)}</span>
+        {saving > 0.004 ? (
+          <span className="ml-2 font-semibold text-emerald-700">
+            You save {formatMoney(saving.toFixed(2))}
+          </span>
+        ) : null}
+      </p>
+    </section>
   );
 }

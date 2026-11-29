@@ -21,6 +21,7 @@ import { SmsOutboxPage } from '../pages/dev-tools/sms-outbox-page';
 import { BrandsPage } from '../pages/catalog/brands-page';
 import { CategoriesPage } from '../pages/catalog/categories-page';
 import { ProductReviewPage } from '../pages/catalog/product-review-page';
+import { BundlesPage } from '../pages/catalog/bundles-page';
 import { AdminProductsPage } from '../pages/catalog/products-page';
 import { InventoryOverviewPage } from '../pages/inventory/inventory-overview-page';
 import {
@@ -130,6 +131,10 @@ export function buildRoutes(devToolsEnabled: boolean): RouteObject[] {
                 {
                   path: 'catalog/products',
                   element: guarded('catalog.products.read', <AdminProductsPage />),
+                },
+                {
+                  path: 'catalog/bundles',
+                  element: guarded('catalog.products.read', <BundlesPage />),
                 },
                 {
                   path: 'catalog/products/:productId',

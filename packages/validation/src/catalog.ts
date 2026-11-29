@@ -266,8 +266,95 @@ export const createProductSchema = z.object({
   ...seoShape,
   sku: skuSchema,
   regularPrice: priceSchema,
+  /** BUNDLE: a fixed set of the seller's items sold together (items set afterwards). */
+  type: z.enum(['STANDARD', 'BUNDLE']).default('STANDARD'),
 });
 export type CreateProductRequest = z.input<typeof createProductSchema>;
+
+/** The most different items in one bundle, and units of one item per bundle. */
+export const MAX_BUNDLE_ITEMS = 20;
+export const MAX_BUNDLE_ITEM_QUANTITY = 999;
+
+const bundleItemsShape = z
+  .array(
+    z.object({
+      variantId: z.uuid('Choose an item'),
+      quantity: z.coerce
+        .number()
+        .int('Whole units only')
+        .min(1, 'At least 1')
+        .max(MAX_BUNDLE_ITEM_QUANTITY, `At most ${MAX_BUNDLE_ITEM_QUANTITY}`),
+    }),
+  )
+  .min(1, 'Add at least one item')
+  .max(MAX_BUNDLE_ITEMS, `At most ${MAX_BUNDLE_ITEMS} different items`)
+  .refine((items) => new Set(items.map((i) => i.variantId)).size === items.length, {
+    message: 'Each item once (raise its quantity instead)',
+  })
+  .refine((items) => items.reduce((n, i) => n + i.quantity, 0) >= 2, {
+    message: 'A bundle needs at least 2 units in total',
+  });
+
+/** PUT /products/{id}/bundle-items: the full list of what one bundle contains. */
+export const setBundleItemsSchema = z.object({ items: bundleItemsShape });
+export type SetBundleItemsRequest = z.input<typeof setBundleItemsSchema>;
+
+/**
+ * POST /products/bundles/admin: an administrator builds a bundle from one seller's items on
+ * the seller's behalf. It is approved on creation and the seller can see and edit it.
+ */
+export const adminCreateBundleSchema = z.object({
+  sellerId: z.uuid('Choose a seller'),
+  storeId: z.uuid('Choose a store'),
+  categoryId: z.uuid('Choose a category'),
+  name: z.string().trim().min(3, 'Enter at least 3 characters').max(200),
+  description: optionalText(20_000),
+  sku: skuSchema,
+  regularPrice: priceSchema,
+  salePrice: priceSchema.nullable().optional(),
+  items: bundleItemsShape,
+});
+export type AdminCreateBundleRequest = z.input<typeof adminCreateBundleSchema>;
+
+/** PATCH /products/{id}/admin-bundle: an administrator changes a bundle's items or price. */
+export const adminUpdateBundleSchema = z
+  .object({
+    name: z.string().trim().min(3, 'Enter at least 3 characters').max(200),
+    regularPrice: priceSchema,
+    salePrice: priceSchema.nullable(),
+    items: bundleItemsShape,
+  })
+  .partial();
+export type AdminUpdateBundleRequest = z.input<typeof adminUpdateBundleSchema>;
+
+export const bundleItemSchema = z.object({
+  variantId: z.uuid(),
+  productId: z.uuid(),
+  productName: z.string(),
+  sku: z.string(),
+  variantTitle: z.string(),
+  quantity: z.number().int(),
+  thumbnailUrl: z.string().nullable(),
+  /** The item's current retail price per unit (sale price while one runs). */
+  unitPrice: z.string(),
+  /** Units of the item available now (null: not tracked). */
+  available: z.number().int().nullable(),
+  /** False when the item is no longer on sale (the bundle cannot be bought then). */
+  onSale: z.boolean(),
+});
+export type BundleItemDto = z.infer<typeof bundleItemSchema>;
+
+/** GET /products/bundle-candidates: items that can go in a bundle (approved, active, not bundles). */
+export const bundleCandidatesQuerySchema = paginationQuerySchema.extend({
+  /** Staff: whose items (required for staff; sellers always get their own). */
+  sellerId: z.uuid().optional(),
+  search: z.string().trim().max(100).optional(),
+});
+export type BundleCandidatesQuery = z.input<typeof bundleCandidatesQuerySchema>;
+export const bundleCandidateSchema = bundleItemSchema.omit({ quantity: true, onSale: true });
+export type BundleCandidate = z.infer<typeof bundleCandidateSchema>;
+export const bundleCandidateListSchema = paginatedSchema(bundleCandidateSchema);
+export type BundleCandidateList = z.infer<typeof bundleCandidateListSchema>;
 
 /** PATCH /products/{id}. Changing content of an approved product sends it back to review. */
 export const updateProductSchema = z
@@ -494,6 +581,7 @@ export const productSummarySchema = z.object({
   /** Set while the marketplace has taken the product down. */
   takenDown: z.boolean(),
   updatedAt: z.iso.datetime(),
+  type: z.enum(['STANDARD', 'BUNDLE']).default('STANDARD'),
 });
 export type ProductSummary = z.infer<typeof productSummarySchema>;
 export const productListSchema = paginatedSchema(productSummarySchema);
@@ -520,6 +608,16 @@ export const productDetailSchema = productSummarySchema.extend({
   /** What still blocks submitting for approval (empty when ready). */
   missingForSubmission: z.array(z.string()),
   createdAt: z.iso.datetime(),
+  /** For a bundle: its items, what they cost separately, and how many bundles can be sold. */
+  bundle: z
+    .object({
+      items: z.array(bundleItemSchema),
+      separatePrice: z.string(),
+      /** Bundles that can be sold now (null: unlimited). */
+      available: z.number().int().nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 
@@ -530,6 +628,7 @@ export const productListQuerySchema = paginationQuerySchema.extend({
   storeId: z.uuid().optional(),
   sellerId: z.uuid().optional(),
   brandId: z.uuid().optional(),
+  type: z.enum(['STANDARD', 'BUNDLE']).optional(),
 });
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 

@@ -132,6 +132,8 @@ export const productCardSchema = z.object({
   soldCount: z.number().int(),
   inStock: z.boolean(),
   flashSale: flashSaleBadgeSchema.nullable(),
+  /** A bundle: several items sold together at one price. */
+  isBundle: z.boolean().default(false),
 });
 export type ProductCard = z.infer<typeof productCardSchema>;
 
@@ -258,7 +260,28 @@ export const storefrontProductSchema = z.object({
   wishlisted: z.boolean(),
   seoTitle: z.string().nullable(),
   seoDescription: z.string().nullable(),
+  /** A bundle's contents and what they would cost bought one by one (null: not a bundle). */
+  bundle: z
+    .object({
+      items: z.array(
+        z.object({
+          productId: z.uuid(),
+          productName: z.string(),
+          productSlug: z.string(),
+          variantTitle: z.string(),
+          quantity: z.number().int(),
+          imageUrl: z.string().nullable(),
+          /** The item's current retail price per unit. */
+          unitPrice: z.string(),
+        }),
+      ),
+      /** Sum of the items' current retail prices (× quantities). */
+      separatePrice: z.string(),
+    })
+    .nullable()
+    .default(null),
 });
+
 export type StorefrontProduct = z.infer<typeof storefrontProductSchema>;
 
 // ---- Reviews ----------------------------------------------------------------------------

@@ -43,7 +43,11 @@ export const sellerOrderInclude = {
   store: { select: { id: true, name: true, slug: true } },
   items: {
     orderBy: { createdAt: 'asc' },
-    include: { product: { select: { slug: true } }, review: { select: { id: true } } },
+    include: {
+      product: { select: { slug: true } },
+      review: { select: { id: true } },
+      components: { orderBy: { position: 'asc' } },
+    },
   },
   shippingGroup: true,
   shipments: { orderBy: { createdAt: 'asc' }, include: shipmentInclude },
@@ -145,6 +149,12 @@ export function itemDto(i: SellerOrderRow['items'][number]): OrderItemDto {
     vatAmount: m(i.vatAmount),
     priceSource: snapshot?.source ?? 'REGULAR',
     reviewed: !!i.review,
+    bundleItems: i.components.map((c) => ({
+      productName: c.productName,
+      variantTitle: c.variantTitle,
+      sku: c.sku,
+      quantity: c.quantity,
+    })),
   };
 }
 

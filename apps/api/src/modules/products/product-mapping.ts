@@ -1,6 +1,15 @@
 import { API_DEFAULT_VERSION } from '@marketplace/config';
 import type { Prisma } from '@marketplace/database';
+import { isActive } from '../pricing/price-engine';
+import {
+  bundleAvailability,
+  bundleFallbackImage,
+  type BundleItemStock,
+  bundleItemsStockInclude,
+} from './bundle-stock';
+import { Prisma as P } from '@marketplace/database';
 import type {
+  BundleItemDto,
   CategoryAttributeDto,
   ProductDetail,
   ProductImageDto,
@@ -26,6 +35,7 @@ export const productDetailInclude = {
     },
   },
   images: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
+  bundleItems: bundleItemsStockInclude,
   priceTiers: { orderBy: [{ minQuantity: 'asc' }, { startsAt: 'asc' }] },
   events: {
     orderBy: { createdAt: 'desc' },
@@ -42,6 +52,7 @@ export const productSummaryInclude = {
   category: { select: { id: true, name: true } },
   brand: { select: { id: true, name: true, status: true } },
   images: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], take: 1 },
+  bundleItems: bundleItemsStockInclude,
   variants: {
     select: {
       regularPrice: true,
@@ -113,7 +124,7 @@ export function summaryDto(
   row: ProductSummaryRow | ProductDetailRow,
   categoryPath: string[],
 ): ProductSummary {
-  const image = row.images[0];
+  const image = row.images[0] ?? bundleFallbackImage(row.bundleItems);
   const levels = row.variants.flatMap((v) => v.stockLevels);
   return {
     id: row.id,
@@ -131,11 +142,53 @@ export function summaryDto(
     currency: row.currency,
     priceRange: priceRange(row.variants),
     variantCount: row.variants.length,
-    totalAvailable: stockOf(levels).available,
+    totalAvailable:
+      row.type === 'BUNDLE'
+        ? (bundleAvailability(row.bundleItems as BundleItemStock[]) ?? 0)
+        : stockOf(levels).available,
     wholesaleEnabled: row.wholesaleEnabled,
     submittedAt: row.submittedAt?.toISOString() ?? null,
     takenDown: row.moderatedAt !== null,
     updatedAt: row.updatedAt.toISOString(),
+    type: row.type,
+  };
+}
+
+type BundleItemRow = Prisma.BundleItemGetPayload<typeof bundleItemsStockInclude>;
+
+/** A bundle's items as the seller and staff see them, with the price bought separately. */
+export function bundleDto(items: BundleItemRow[], now = new Date()): ProductDetail['bundle'] {
+  let separate = new P.Decimal(0);
+  const rows: BundleItemDto[] = items.map((b) => {
+    const v = b.variant;
+    const unit =
+      v.salePrice && isActive({ startsAt: v.saleStartsAt, endsAt: v.saleEndsAt }, now)
+        ? v.salePrice
+        : v.regularPrice;
+    separate = separate.plus(unit.times(b.quantity));
+    const image = v.images[0] ?? v.product.images[0];
+    return {
+      variantId: v.id,
+      productId: v.productId,
+      productName: v.product.name,
+      sku: v.sku,
+      variantTitle: v.title,
+      quantity: b.quantity,
+      thumbnailUrl: image ? productImageUrl(image.id, image.thumbnailFileId, 'thumbnail') : null,
+      unitPrice: unit.toFixed(2),
+      available: v.trackInventory
+        ? Math.max(
+            0,
+            v.stockLevels.reduce((s, l) => s + l.quantityOnHand - l.reservedQuantity, 0),
+          )
+        : null,
+      onSale: v.status === 'ACTIVE' && v.product.status === 'ACTIVE',
+    };
+  });
+  return {
+    items: rows,
+    separatePrice: separate.toFixed(2),
+    available: bundleAvailability(items),
   };
 }
 
@@ -205,5 +258,6 @@ export function detailDto(
     })),
     missingForSubmission: options.missingForSubmission,
     createdAt: row.createdAt.toISOString(),
+    bundle: row.type === 'BUNDLE' ? bundleDto(row.bundleItems) : null,
   };
 }

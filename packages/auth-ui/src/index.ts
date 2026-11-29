@@ -19,3 +19,9 @@ export { CampaignManager, type CampaignMutations, describeCampaign } from './cam
 export { TargetPicker, type TargetOptions, type TargetValue } from './promotion-targets';
 export { ReportsDashboard, type ReportTab } from './reports';
 export { TicketList, TicketStatusBadge, TicketThread, type TicketScope } from './support';
+export {
+  BundleItemsEditor,
+  type BundleDraftItem,
+  draftAvailability,
+  draftFromItems,
+} from './bundles';

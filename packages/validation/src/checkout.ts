@@ -319,6 +319,17 @@ export const orderItemSchema = z.object({
   priceSource: z.string(),
   /** Whether the customer has reviewed this item (customer views only). */
   reviewed: z.boolean(),
+  /** For a bundle: what one unit contains (quantity per bundle). Empty for other items. */
+  bundleItems: z
+    .array(
+      z.object({
+        productName: z.string(),
+        variantTitle: z.string(),
+        sku: z.string(),
+        quantity: z.number().int(),
+      }),
+    )
+    .default([]),
 });
 export type OrderItemDto = z.infer<typeof orderItemSchema>;
 

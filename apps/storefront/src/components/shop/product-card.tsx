@@ -41,6 +41,7 @@ export function ProductCard({ product, className }: { product: Card; className?:
           ) : off > 0 ? (
             <Badge className="bg-red-600 text-white hover:bg-red-600">−{off}%</Badge>
           ) : null}
+          {product.isBundle ? <Badge variant="secondary">Bundle</Badge> : null}
           {product.wholesaleAvailable ? <Badge variant="secondary">Wholesale</Badge> : null}
         </div>
         {!product.inStock ? (

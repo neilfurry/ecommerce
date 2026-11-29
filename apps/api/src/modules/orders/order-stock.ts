@@ -59,29 +59,49 @@ export async function restockItemsInTx(
 ): Promise<void> {
   for (const item of items) {
     if (item.quantity <= 0) continue;
-    const shipped = await tx.stockReservation.findFirst({
-      where: { orderItemId: item.orderItemId, status: 'CONVERTED' },
-      orderBy: { convertedAt: 'desc' },
-    });
-    // Never shipped from tracked stock (e.g. cancelled before pickup): nothing to put back.
-    if (!shipped) continue;
-    const after = await applyStockChange(
-      tx,
-      shipped.stockLevelId,
-      sellable ? { onHand: item.quantity } : { damaged: item.quantity },
-    );
-    if (!after) throw new Error(`Could not restock level ${shipped.stockLevelId}`);
-    await recordLedger(tx, {
-      sellerId: shipped.sellerId,
-      warehouseId: shipped.warehouseId,
-      variantId: shipped.variantId,
-      stockLevelId: shipped.stockLevelId,
-      type: sellable ? 'RETURN_RESTOCK' : 'RETURN_DAMAGED',
-      quantityChange: sellable ? item.quantity : 0,
-      damagedChange: sellable ? 0 : item.quantity,
-      after,
-      reason,
-      actorId,
-    });
+    for (const unit of await shippedUnitsInTx(tx, item.orderItemId, item.quantity)) {
+      const shipped = await tx.stockReservation.findFirst({
+        where: { orderItemId: item.orderItemId, variantId: unit.variantId, status: 'CONVERTED' },
+        orderBy: { convertedAt: 'desc' },
+      });
+      // Never shipped from tracked stock (e.g. cancelled before pickup): nothing to put back.
+      if (!shipped) continue;
+      const after = await applyStockChange(
+        tx,
+        shipped.stockLevelId,
+        sellable ? { onHand: unit.quantity } : { damaged: unit.quantity },
+      );
+      if (!after) throw new Error(`Could not restock level ${shipped.stockLevelId}`);
+      await recordLedger(tx, {
+        sellerId: shipped.sellerId,
+        warehouseId: shipped.warehouseId,
+        variantId: shipped.variantId,
+        stockLevelId: shipped.stockLevelId,
+        type: sellable ? 'RETURN_RESTOCK' : 'RETURN_DAMAGED',
+        quantityChange: sellable ? unit.quantity : 0,
+        damagedChange: sellable ? 0 : unit.quantity,
+        after,
+        reason,
+        actorId,
+      });
+    }
   }
+}
+
+/**
+ * The stock units behind `quantity` of an order line: the line's own variant, or for a bundle
+ * each item inside it times the quantity (from the order's snapshot of the bundle).
+ */
+export async function shippedUnitsInTx(
+  tx: Tx,
+  orderItemId: string,
+  quantity: number,
+): Promise<{ variantId: string; quantity: number }[]> {
+  const line = await tx.orderItem.findUniqueOrThrow({
+    where: { id: orderItemId },
+    select: { variantId: true, components: { select: { variantId: true, quantity: true } } },
+  });
+  return line.components.length > 0
+    ? line.components.map((c) => ({ variantId: c.variantId, quantity: c.quantity * quantity }))
+    : [{ variantId: line.variantId, quantity }];
 }

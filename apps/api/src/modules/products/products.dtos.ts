@@ -1,4 +1,7 @@
 import {
+  adminCreateBundleSchema,
+  adminUpdateBundleSchema,
+  bundleCandidatesQuerySchema,
   createProductSchema,
   customerPriceInputSchema,
   pricePreviewRequestSchema,
@@ -9,6 +12,7 @@ import {
   putPriceTiersSchema,
   reorderProductImagesSchema,
   reviewProductSchema,
+  setBundleItemsSchema,
   setProductOptionsSchema,
   updateProductImageSchema,
   updateProductSchema,
@@ -30,3 +34,7 @@ export class PutPriceTiersDto extends createZodDto(putPriceTiersSchema) {}
 export class CustomerPriceInputDto extends createZodDto(customerPriceInputSchema) {}
 export class PricePreviewDto extends createZodDto(pricePreviewRequestSchema) {}
 export class PriceQuoteRequestDto extends createZodDto(priceQuoteRequestSchema) {}
+export class SetBundleItemsDto extends createZodDto(setBundleItemsSchema) {}
+export class AdminCreateBundleDto extends createZodDto(adminCreateBundleSchema) {}
+export class AdminUpdateBundleDto extends createZodDto(adminUpdateBundleSchema) {}
+export class BundleCandidatesQueryDto extends createZodDto(bundleCandidatesQuerySchema) {}

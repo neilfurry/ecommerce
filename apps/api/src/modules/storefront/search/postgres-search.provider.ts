@@ -133,14 +133,17 @@ export class PostgresSearchProvider extends SearchProvider {
           FROM "product_variants" v WHERE v."product_id" = p."id" AND v."status" = 'ACTIVE'
         ) price
         CROSS JOIN LATERAL (
-          SELECT EXISTS (
-            SELECT 1 FROM "product_variants" v
-            WHERE v."product_id" = p."id" AND v."status" = 'ACTIVE'
-              AND (NOT v."track_inventory" OR EXISTS (
-                SELECT 1 FROM "stock_levels" sl JOIN "warehouses" w ON w."id" = sl."warehouse_id"
-                WHERE sl."variant_id" = v."id" AND w."status" = 'ACTIVE'
-                  AND sl."quantity_on_hand" - sl."reserved_quantity" > 0))
-          ) AS "in_stock"
+          SELECT CASE WHEN p."type" = 'BUNDLE'
+            -- A bundle has the stock of the items inside it (NULL: unlimited).
+            THEN coalesce("bundle_available_units"(p."id"), 1) > 0
+            ELSE EXISTS (
+              SELECT 1 FROM "product_variants" v
+              WHERE v."product_id" = p."id" AND v."status" = 'ACTIVE'
+                AND (NOT v."track_inventory" OR EXISTS (
+                  SELECT 1 FROM "stock_levels" sl JOIN "warehouses" w ON w."id" = sl."warehouse_id"
+                  WHERE sl."variant_id" = v."id" AND w."status" = 'ACTIVE'
+                    AND sl."quantity_on_hand" - sl."reserved_quantity" > 0)))
+          END AS "in_stock"
         ) stock
         WHERE ${Prisma.join(filters, ' AND ')}
       ),

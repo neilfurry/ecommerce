@@ -21,6 +21,7 @@ import {
   ensureUser,
   syncRolesAndPermissions,
 } from './src/seed-identity';
+import { ensureDemoBundles } from './src/seed-bundles';
 import { ensureCatalogReference, ensureDemoCatalog } from './src/seed-catalog';
 import { importLocations, readPsgcFile } from './src/locations';
 import { ensureDefaultCommission, ensureDemoStorefront } from './src/seed-storefront';
@@ -82,6 +83,7 @@ async function main(): Promise<void> {
       if (await ensureDemoCatalog(prisma)) console.log('Demo warehouses and product created.');
       const shops = await ensureDemoStorefront(prisma);
       console.log(`Storefront demo data synchronised (${shops} new demo seller(s)).`);
+      if (await ensureDemoBundles(prisma)) console.log('Demo bundle created.');
     }
   } finally {
     await prisma.$disconnect();

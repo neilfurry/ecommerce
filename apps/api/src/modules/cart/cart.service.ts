@@ -15,6 +15,12 @@ import type {
 import { ApiException } from '../../common/errors/api.exception';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { PricingService, shopperOf } from '../pricing/pricing.service';
+import {
+  bundleAvailability,
+  bundleFallbackImage,
+  type BundleItemStock,
+  bundleItemsStockInclude,
+} from '../products/bundle-stock';
 import { productImageUrl } from '../products/product-mapping';
 
 interface RawLine {
@@ -33,21 +39,26 @@ const lineInclude = {
     include: {
       store: { select: { id: true, name: true, slug: true } },
       images: { orderBy: { position: 'asc' }, take: 1 },
+      bundleItems: bundleItemsStockInclude,
     },
   },
 } satisfies Prisma.ProductVariantInclude;
 type LineVariant = Prisma.ProductVariantGetPayload<{ include: typeof lineInclude }>;
 
+/** Units that can be bought now (null: unlimited). A bundle's come from the items inside. */
 export const availableOf = (v: {
   trackInventory: boolean;
   stockLevels: { quantityOnHand: number; reservedQuantity: number }[];
+  product?: { type: string; bundleItems?: BundleItemStock[] };
 }) =>
-  v.trackInventory
-    ? Math.max(
-        0,
-        v.stockLevels.reduce((s, l) => s + l.quantityOnHand - l.reservedQuantity, 0),
-      )
-    : null;
+  v.product?.type === 'BUNDLE'
+    ? bundleAvailability(v.product.bundleItems ?? [])
+    : v.trackInventory
+      ? Math.max(
+          0,
+          v.stockLevels.reduce((s, l) => s + l.quantityOnHand - l.reservedQuantity, 0),
+        )
+      : null;
 
 export const optionsOf = (v: LineVariant | { optionValues: LineVariant['optionValues'] }) =>
   Object.fromEntries(
@@ -57,7 +68,7 @@ export const optionsOf = (v: LineVariant | { optionValues: LineVariant['optionVa
   );
 
 export const thumbnailOf = (v: LineVariant) => {
-  const image = v.images[0] ?? v.product.images[0];
+  const image = v.images[0] ?? v.product.images[0] ?? bundleFallbackImage(v.product.bundleItems);
   return image ? productImageUrl(image.id, image.thumbnailFileId, 'thumbnail') : null;
 };
 
@@ -213,7 +224,9 @@ export class CartService {
       where: { id: variantId },
       include: {
         stockLevels: { where: { warehouse: { status: 'ACTIVE' } } },
-        product: { include: { seller: true, store: true } },
+        product: {
+          include: { seller: true, store: true, bundleItems: bundleItemsStockInclude },
+        },
       },
     });
     if (
