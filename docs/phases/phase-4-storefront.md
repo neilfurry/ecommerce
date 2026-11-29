@@ -3,8 +3,7 @@
 - Branch: `phase-4-storefront` (PR #4, based on `phase-3-catalog`)
 - Date: 2026-11-25
 - Verified on: GitHub Actions run `45633417150`, commit `565d1d2` (all three jobs green)
-- Status: **Complete, awaiting review and approval.** Phase 5 has not been started and will not
-  start until you send the Phase 5 details.
+- Status: **Complete and approved (2026-11-26).** Merged into `main` on 2026-11-29.
 
 Decisions applied (from the Phase 4 kick-off):
 

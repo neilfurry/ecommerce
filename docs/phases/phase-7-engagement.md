@@ -3,8 +3,7 @@
 - Branch: `phase-7-engagement` (PR #7, based on `phase-6-finance`)
 - Date: 2026-11-27
 - Verified on: GitHub Actions run `45950467158`, commit `369a59d` (all three jobs green, nothing flaky)
-- Status: **Complete, awaiting review and approval.** Phase 8 will not start until you approve
-  this phase and send its details.
+- Status: **Complete and approved (2026-11-28).** Merged into `main` on 2026-11-29.
 
 Decisions applied (from the Phase 7 kick-off):
 

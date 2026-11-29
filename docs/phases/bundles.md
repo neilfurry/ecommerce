@@ -3,7 +3,7 @@
 - Branch: `phase-9-bundles` (PR #9, based on `phase-8-production`)
 - Date: 2026-11-29
 - Verified on: GitHub Actions run 46233130501, commit `a00f593` (all five jobs green)
-- Status: **Complete, awaiting review.** A feature requested after Phase 8, not a roadmap phase.
+- Status: **Complete, merged into `main` on 2026-11-29.** A feature requested after Phase 8, not a roadmap phase.
 
 ## What was asked
 

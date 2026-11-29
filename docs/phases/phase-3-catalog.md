@@ -3,8 +3,7 @@
 - Branch: `phase-3-catalog` (PR #3, based on `phase-2-identity`)
 - Date: 2026-11-27
 - Verified on: GitHub Actions run `45566418730`, commit `2cf1be5` (all three jobs green)
-- Status: **Complete, awaiting review and approval.** Phase 4 has not been started and will not
-  start until you send the Phase 4 details.
+- Status: **Complete and approved.** Merged into `main` on 2026-11-29.
 
 Decisions applied (from the Phase 3 kick-off):
 
