@@ -162,6 +162,12 @@ export const DEMO_USERS: SeedUser[] = [
     roles: ['SELLER_OWNER'],
   },
   {
+    email: 'weprovide.owner@marketplace.local',
+    firstName: 'We Provide',
+    lastName: 'Owner',
+    roles: ['SELLER_OWNER'],
+  },
+  {
     email: 'wholesale@marketplace.local',
     firstName: 'Wilma',
     lastName: 'Wholesale',

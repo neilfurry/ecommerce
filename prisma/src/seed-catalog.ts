@@ -98,6 +98,16 @@ const CATEGORIES: CategorySeed[] = [
       { slug: 'womens-clothing', name: "Women's Clothing" },
     ],
   },
+  {
+    slug: 'health-and-beauty',
+    name: 'Health & Beauty',
+    description: 'Food supplements, essential oils and skin care.',
+    children: [
+      { slug: 'food-supplements', name: 'Food Supplements' },
+      { slug: 'essential-oils', name: 'Essential Oils & Aromatherapy' },
+      { slug: 'skin-care', name: 'Skin Care' },
+    ],
+  },
 ];
 
 const BRANDS = [
@@ -105,6 +115,9 @@ const BRANDS = [
   { slug: 'isla-tech', name: 'Isla Tech' },
   { slug: 'habi-wear', name: 'Habi Wear' },
   { slug: 'keytap', name: 'Keytap', description: 'Keyboards and mice.' },
+  { slug: 'alta-essentials', name: 'Alta Essentials', description: 'Essential oil blends.' },
+  { slug: 'glw-essentials', name: 'GLW Essentials', description: 'Massage oil roll-ons.' },
+  { slug: 'glw-rejuvenating', name: 'GLW Rejuvenating', description: 'Skin care.' },
 ];
 
 export async function ensureCatalogReference(prisma: PrismaClient): Promise<void> {
