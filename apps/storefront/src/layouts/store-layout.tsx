@@ -33,7 +33,7 @@ import { useShoppingCart } from '../hooks/use-shopping-cart';
 
 /** A header icon with its label underneath (Account, Cart), as in the brand design. */
 const headerIconClass =
-  'relative flex flex-col items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-foreground/90 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+  'relative flex flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-xs font-medium whitespace-nowrap text-foreground/90 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 function CartButton() {
   const { count } = useShoppingCart();
@@ -123,7 +123,7 @@ function AccountActions() {
         <UserIcon className="size-6" strokeWidth={1.5} aria-hidden="true" />
         <span>Sign in</span>
       </Link>
-      <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
+      <Button asChild size="sm" className="rounded-full px-3">
         <Link to="/sign-up">Create account</Link>
       </Button>
     </div>

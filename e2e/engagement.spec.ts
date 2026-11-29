@@ -47,6 +47,8 @@ test.describe('Engagement', () => {
       .poll(
         async () => {
           await page.goto(`${STOREFRONT}/account/notifications`);
+          // Count once the inbox has loaded, not while it is still being fetched.
+          await page.waitForLoadState('networkidle');
           return page
             .getByRole('list', { name: 'Notifications' })
             .getByText(/Welcome to/)
