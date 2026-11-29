@@ -110,6 +110,7 @@ describe('admin-portal routes', () => {
       signedInFetch(sessionFor(['FINANCE_ADMIN'], ['users.read', 'audit.read'])),
     );
     const nav = (await screen.findAllByRole('navigation', { name: 'Main' }))[0]!;
+    await userEvent.click(within(nav).getByRole('button', { name: 'People' }));
     expect(within(nav).getByRole('link', { name: 'Users' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Audit log' })).toBeInTheDocument();
     expect(

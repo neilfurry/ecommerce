@@ -398,6 +398,7 @@ describe('Seller Center inventory', () => {
     );
     expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();
     const nav = (await screen.findAllByRole('navigation', { name: 'Main' }))[0]!;
+    await userEvent.click(within(nav).getByRole('button', { name: 'Catalog' }));
     expect(within(nav).queryByRole('link', { name: 'Stock adjustments' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Movement history' })).toBeInTheDocument();
   });
