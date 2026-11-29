@@ -2,7 +2,7 @@ import {
   toDisplayError,
   useApiClient,
   useEngagement,
-  useHomePage,
+  usePaymentMethods,
   useSession,
 } from '@marketplace/api-client';
 import { PAYMENT_METHOD_LABELS } from '@marketplace/shared-types';
@@ -196,8 +196,8 @@ function FooterLinks({ title, links }: { title: string; links: { to: string; lab
 
 /** Payment methods turned on in checkout settings, as plain labels. */
 function PaymentMethods() {
-  const home = useHomePage();
-  const methods = home.data?.paymentMethods ?? [];
+  const query = usePaymentMethods();
+  const methods = query.data?.methods ?? [];
   if (methods.length === 0) return null;
   return (
     <div>

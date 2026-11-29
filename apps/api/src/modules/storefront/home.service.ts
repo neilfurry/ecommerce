@@ -9,6 +9,7 @@ import type {
   FeaturedItems,
   HomePage,
   StoreCard,
+  StorefrontPaymentMethods,
   UpdateBannerRequest,
 } from '@marketplace/validation';
 import type { Readable } from 'node:stream';
@@ -66,49 +67,45 @@ export class HomeService {
     private readonly settings: PlatformSettingsService,
   ) {}
 
+  /** Payment methods turned on in checkout settings. */
+  async paymentMethods(): Promise<StorefrontPaymentMethods> {
+    return { methods: (await this.settings.checkout()).paymentMethods };
+  }
+
   async home(user: AuthenticatedUser | undefined): Promise<HomePage> {
     const now = new Date();
     const customerId = user?.app === 'storefront' ? user.id : null;
-    const [
-      banners,
-      categories,
-      flashSale,
-      featured,
-      bestSellerIds,
-      recommendedIds,
-      stores,
-      checkout,
-    ] = await Promise.all([
-      this.prisma.homeBanner.findMany({
-        where: { status: 'ACTIVE', ...windowOpen(now) },
-        orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
-      }),
-      this.prisma.category.findMany({
-        where: { status: 'ACTIVE', parentId: null },
-        include: {
-          children: {
-            where: { status: 'ACTIVE' },
-            orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-            select: { id: true, name: true, slug: true },
+    const [banners, categories, flashSale, featured, bestSellerIds, recommendedIds, stores] =
+      await Promise.all([
+        this.prisma.homeBanner.findMany({
+          where: { status: 'ACTIVE', ...windowOpen(now) },
+          orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
+        }),
+        this.prisma.category.findMany({
+          where: { status: 'ACTIVE', parentId: null },
+          include: {
+            children: {
+              where: { status: 'ACTIVE' },
+              orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+              select: { id: true, name: true, slug: true },
+            },
           },
-        },
-        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      }),
-      this.flashSale(now),
-      this.prisma.featuredProduct.findMany({
-        where: { ...windowOpen(now), product: shopperVisible },
-        orderBy: { position: 'asc' },
-        take: SECTION_SIZE,
-      }),
-      this.cards.idsWhere(
-        {},
-        [{ soldCount: 'desc' }, { ratingAverage: 'desc' }, { approvedAt: 'desc' }],
-        SECTION_SIZE,
-      ),
-      this.recommendedIds(customerId),
-      this.featuredStores(),
-      this.settings.checkout(),
-    ]);
+          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        }),
+        this.flashSale(now),
+        this.prisma.featuredProduct.findMany({
+          where: { ...windowOpen(now), product: shopperVisible },
+          orderBy: { position: 'asc' },
+          take: SECTION_SIZE,
+        }),
+        this.cards.idsWhere(
+          {},
+          [{ soldCount: 'desc' }, { ratingAverage: 'desc' }, { approvedAt: 'desc' }],
+          SECTION_SIZE,
+        ),
+        this.recommendedIds(customerId),
+        this.featuredStores(),
+      ]);
     const [featuredProducts, bestSellers, recommended] = await Promise.all([
       this.cards.cards(
         featured.map((f) => f.productId),
@@ -132,7 +129,6 @@ export class HomeService {
       bestSellers,
       recommended,
       featuredStores: stores,
-      paymentMethods: checkout.paymentMethods,
     };
   }
 

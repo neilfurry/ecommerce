@@ -71,6 +71,7 @@ const PUBLIC_ROUTES = [
   'GET /storefront/banners/:id/image',
   'GET /storefront/campaigns',
   'GET /storefront/home',
+  'GET /storefront/payment-methods',
   'GET /stores/:id/:kind',
   'GET /stores/by-slug/:slug',
   'GET /stores/slug-availability',

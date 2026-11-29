@@ -60,11 +60,11 @@ describe('storefront routes', () => {
       bestSellers: [],
       recommended: [],
       featuredStores: [],
-      paymentMethods: ['COD', 'GCASH'],
     };
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith('/storefront/home')) return json(home);
+      if (url.endsWith('/storefront/payment-methods')) return json({ methods: ['COD', 'GCASH'] });
       if (url.endsWith('/categories')) return json({ categories: [] });
       return signedOut();
     });

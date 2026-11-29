@@ -500,10 +500,14 @@ export const homePageSchema = z.object({
   /** For signed-in customers: based on what they bought, saved and carted; otherwise top rated. */
   recommended: z.array(productCardSchema),
   featuredStores: z.array(storeCardSchema),
-  /** Payment methods turned on in checkout settings (for the footer). */
-  paymentMethods: z.array(z.enum(PAYMENT_METHODS)).default([]),
 });
 export type HomePage = z.infer<typeof homePageSchema>;
+
+/** GET /storefront/payment-methods: methods turned on in checkout settings (for the footer). */
+export const storefrontPaymentMethodsSchema = z.object({
+  methods: z.array(z.enum(PAYMENT_METHODS)),
+});
+export type StorefrontPaymentMethods = z.infer<typeof storefrontPaymentMethodsSchema>;
 
 // ---- Home page administration ------------------------------------------------------------
 

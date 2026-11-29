@@ -46,7 +46,8 @@ consent and unsubscribe times).
 
 - `POST /storefront/newsletter` (public, 5/min), `GET /newsletter/subscribers`,
   `PATCH /newsletter/subscribers/{id}` (`marketing.manage`).
-- Product cards: `quickAdd`; search: `bundles=true`; home page: `paymentMethods`.
+- `GET /storefront/payment-methods` (public): the footer's payment methods.
+- Product cards: `quickAdd`; search: `bundles=true`.
 
 No new environment variables. `MAIL_FROM` examples now read "We Provide".
 

@@ -36,8 +36,9 @@ newsletter box and a green footer with payment methods).
     Bundles" (a new `bundles=true` search filter), then other categories;
   - "Featured Products" are the ones chosen in the Admin Console (recommendations until
     then);
-  - the footer lists payment methods turned on in checkout settings (`paymentMethods` on the
-    home page response), as text, not card-network logos.
+  - the footer lists payment methods turned on in checkout settings (a small public
+    `GET /storefront/payment-methods`, so pages do not load the whole home page for it), as
+    text, not card-network logos.
 - **Add to Cart on cards.** Cards get `quickAdd` (single-option, in-stock products) so the
   button adds directly; other products show "Choose options", which opens the product page.
 - **Newsletter sign-up is real.** `newsletter_subscribers` (one row per lower-cased address,
