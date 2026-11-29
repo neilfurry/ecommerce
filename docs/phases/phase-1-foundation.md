@@ -3,7 +3,7 @@
 - Branch: `phase-1-foundation` (PR #1)
 - Date: 2026-11-24
 - Verified on: GitHub Actions run `45374684117`, commit `0c0d926` (all three jobs green)
-- Status: **Complete, awaiting review and approval.** Phase 2 has not been started.
+- Status: **Complete and approved (2026-11-25).** Merged into `main` on 2026-11-29.
 
 This report covers the full Phase 1 specification (sections 1–10 of the Phase 1 brief). The first
 iteration of this branch built the core foundation. The second added the requested layout,

@@ -3,8 +3,7 @@
 - Branch: `phase-6-finance` (PR #6, based on `phase-5-orders`)
 - Date: 2026-11-27
 - Verified on: GitHub Actions run `45920163677`, commit `3e95fd7` (all three jobs green, nothing flaky)
-- Status: **Complete, awaiting review and approval.** Phase 7 has not been started and will not
-  start until you approve this phase and send the Phase 7 details.
+- Status: **Complete and approved (2026-11-27).** Merged into `main` on 2026-11-29.
 
 Decisions applied (from the Phase 6 kick-off):
 

@@ -3,7 +3,7 @@
 - Branch: `phase-8-production` (PR #8, based on `phase-7-engagement`)
 - Date: 2026-11-28
 - Verified on: GitHub Actions run `46043489394`, commit `e012465` (all five jobs green)
-- Status: **Complete, awaiting review and approval.**
+- Status: **Complete and approved (2026-11-29).** Merged into `main` on 2026-11-29.
 
 The full deliverable for §11 is [FINAL_TECHNICAL_REPORT.md](../production/FINAL_TECHNICAL_REPORT.md).
 This report lists what Phase 8 changed and how it was verified.

@@ -3,8 +3,7 @@
 - Branch: `phase-2-identity` (PR #2, based on `phase-1-foundation`)
 - Date: 2026-11-26
 - Verified on: GitHub Actions run `45510410245`, commit `c35d678` (all three jobs green)
-- Status: **Complete, awaiting review and approval.** Phase 3 has not been started and will
-  not start until you send the Phase 3 details.
+- Status: **Complete and approved.** Merged into `main` on 2026-11-29.
 
 Phase 2 was delivered in two parts on the same branch: identity and access (customers, staff,
 sessions, roles), then the extended brief (sellers, verification, stores, seller staff,
