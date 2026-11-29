@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { MenuIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { ChevronRightIcon, MenuIcon } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { matchPath, NavLink, Outlet, useLocation } from 'react-router';
 import { Button } from '../components/button';
 import {
   Sheet,
@@ -39,6 +39,24 @@ export interface SidebarLayoutProps {
   content?: ReactNode;
 }
 
+/** The titled section that holds the page being viewed, if any. */
+function activeSectionTitle(sections: SidebarNavSection[], pathname: string): string | null {
+  for (const section of sections) {
+    if (!section.title) continue;
+    const holdsPage = section.items.some(
+      ({ to, end }) => matchPath({ path: to, end: end ?? false }, pathname) !== null,
+    );
+    if (holdsPage) return section.title;
+  }
+  return null;
+}
+
+/**
+ * The menu as an accordion: a titled section shows its links when its title is clicked, and
+ * opening one closes the others. The section holding the current page starts open, and
+ * moving to a page elsewhere opens that page's section. Sections without a title are always
+ * shown.
+ */
 function SidebarNav({
   sections,
   onNavigate,
@@ -46,36 +64,65 @@ function SidebarNav({
   sections: SidebarNavSection[];
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+  const baseId = useId();
+  // A click on a title applies until the user moves to another page.
+  const [choice, setChoice] = useState<{ path: string; open: string | null } | null>(null);
+  const openTitle =
+    choice && choice.path === pathname ? choice.open : activeSectionTitle(sections, pathname);
+  const toggle = (title: string) =>
+    setChoice({ path: pathname, open: openTitle === title ? null : title });
+
   return (
-    <nav aria-label="Main" className="flex flex-col gap-6 p-3">
-      {sections.map((section, index) => (
-        <div key={section.title ?? index} className="flex flex-col gap-1">
-          {section.title ? (
-            <p className="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {section.title}
-            </p>
-          ) : null}
-          {section.items.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                  isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                )
-              }
+    <nav aria-label="Main" className="flex flex-col gap-1 p-3">
+      {sections.map((section, index) => {
+        const open = !section.title || openTitle === section.title;
+        const listId = `${baseId}-section-${index}`;
+        return (
+          <div key={section.title ?? index} className="flex flex-col gap-1">
+            {section.title ? (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={listId}
+                onClick={() => toggle(section.title!)}
+                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {section.title}
+                <ChevronRightIcon
+                  className={cn('size-4 shrink-0 transition-transform', open && 'rotate-90')}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
+            <div
+              id={listId}
+              hidden={!open}
+              className={cn('flex-col gap-1 pb-2', open ? 'flex' : 'hidden')}
             >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              {label}
-            </NavLink>
-          ))}
-        </div>
-      ))}
+              {section.items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                      isActive
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                        : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+                    )
+                  }
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }
