@@ -102,18 +102,19 @@ All ports bind to `127.0.0.1`, so other computers on your network cannot reach t
 `setup.ps1` seeds demo accounts for development (`SEED_DEMO_USERS=true`). They all use the
 password in `SEED_DEMO_PASSWORD` (`Marketplace-dev-2026!` by default):
 
-| Account                           | Role               | Sign in at                                                                               |
-| --------------------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
-| `superadmin@marketplace.local`    | Super admin        | Admin Console (5175)                                                                     |
-| `admin@marketplace.local`         | Admin              | Admin Console (5175)                                                                     |
-| `finance@marketplace.local`       | Finance admin      | Admin Console (5175)                                                                     |
-| `support@marketplace.local`       | Customer support   | Admin Console (5175)                                                                     |
-| `seller.owner@marketplace.local`  | Seller owner       | Seller Center (5174), business "Sam Sari-Sari Trading" (verified, store `sam-sari-sari`) |
-| `seller.staff@marketplace.local`  | Seller encoder     | Seller Center (5174), employee of the same seller                                        |
-| `seller2.owner@marketplace.local` | Seller owner       | Seller Center (5174), "Isla Tech Gadgets" (Cebu City warehouse; laptops)                 |
-| `seller3.owner@marketplace.local` | Seller owner       | Seller Center (5174), "Click & Type Peripherals" (Davao warehouse; mouse, keyboard)      |
-| `customer@marketplace.local`      | Customer           | Storefront (5173), or by SMS to `0917 000 0001`; has a default address in Quezon City    |
-| `wholesale@marketplace.local`     | Wholesale customer | Storefront (5173); approved wholesale application, address in Pasay                      |
+| Account                             | Role               | Sign in at                                                                                                                                |
+| ----------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `superadmin@marketplace.local`      | Super admin        | Admin Console (5175)                                                                                                                      |
+| `admin@marketplace.local`           | Admin              | Admin Console (5175)                                                                                                                      |
+| `finance@marketplace.local`         | Finance admin      | Admin Console (5175)                                                                                                                      |
+| `support@marketplace.local`         | Customer support   | Admin Console (5175)                                                                                                                      |
+| `seller.owner@marketplace.local`    | Seller owner       | Seller Center (5174), business "Sam Sari-Sari Trading" (verified, store `sam-sari-sari`)                                                  |
+| `seller.staff@marketplace.local`    | Seller encoder     | Seller Center (5174), employee of the same seller                                                                                         |
+| `seller2.owner@marketplace.local`   | Seller owner       | Seller Center (5174), "Isla Tech Gadgets" (Cebu City warehouse; laptops)                                                                  |
+| `seller3.owner@marketplace.local`   | Seller owner       | Seller Center (5174), "Click & Type Peripherals" (Davao warehouse; mouse, keyboard)                                                       |
+| `weprovide.owner@marketplace.local` | Seller owner       | Seller Center (5174), "We Provide": food supplements, essential oils, skin care and two bundles (real product photos; placeholder prices) |
+| `customer@marketplace.local`        | Customer           | Storefront (5173), or by SMS to `0917 000 0001`; has a default address in Quezon City                                                     |
+| `wholesale@marketplace.local`       | Wholesale customer | Storefront (5173); approved wholesale application, address in Pasay                                                                       |
 
 The demo data also has coupons `WELCOME100`, `FREESHIP` (marketplace), `ISLA500` and `CLICK10`
 (seller-funded), a running "Payday Flash Sale" (the black mouse at ₱399), featured products and

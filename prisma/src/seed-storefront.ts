@@ -77,7 +77,17 @@ interface DemoShop {
   ownerEmail: string;
   businessName: string;
   mobile: string;
-  store: { name: string; slug: string; description: string };
+  store: {
+    name: string;
+    slug: string;
+    description: string;
+    /** Public contact shown on the store page (default: the owner's demo email and mobile). */
+    email?: string;
+    phone?: string;
+    socialLinks?: Record<string, string>;
+    /** Store page colour (#rrggbb). */
+    primaryColor?: string;
+  };
   warehouse: {
     name: string;
     code: string;
@@ -214,6 +224,232 @@ const SHOPS: DemoShop[] = [
             weightGrams: 900,
             dims: ['40', '16', '5'],
             stock: 30,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // We Provide (WeProvidePH): food supplements, essential oils and skin care. Its product
+    // photos are in apps/api/demo-media/we-provide (added by "seed:media"). Prices are
+    // placeholders and the warehouse address is a demo address: change them in the Seller
+    // Center.
+    ownerEmail: 'weprovide.owner@marketplace.local',
+    businessName: 'We Provide PH Corp.',
+    mobile: '+639170000009',
+    store: {
+      name: 'We Provide',
+      slug: 'we-provide',
+      description:
+        'Food supplements, essential oils and skin care: Alta Essentials, GLW Essentials and GLW Rejuvenating. Call 0917 118 6702 or (02) 7001 5389.',
+      email: 'weprovidephcorp.ph@gmail.com',
+      phone: '+639171186702',
+      primaryColor: '#5b4632',
+      socialLinks: {
+        website: 'https://we-provideph.com',
+        facebook: 'https://www.facebook.com/WeProvidePH',
+      },
+    },
+    warehouse: {
+      name: 'We Provide warehouse (demo address)',
+      code: 'WP-1',
+      addressLine1: '1 Demo Street',
+      barangay: 'Bagong Pag-asa',
+      city: 'Quezon City',
+      province: 'Metro Manila',
+      postalCode: '1105',
+    },
+    products: [
+      {
+        slug: 'altaimune-essential-oil-blend-50ml',
+        name: 'Altaimune Essential Oil Blend 50 mL',
+        categorySlug: 'food-supplements',
+        brandSlug: 'alta-essentials',
+        description:
+          'Altaimune Essential Oil Blend by Alta Essentials: a liquid food supplement in a 50 mL amber glass bottle with a dropper. NO APPROVED THERAPEUTIC CLAIMS.',
+        specifications: [
+          { name: 'Product type', value: 'Liquid food supplement' },
+          { name: 'Volume', value: '50 mL (1.69 fl oz)' },
+          { name: 'Packaging', value: 'Amber glass bottle with dropper, boxed' },
+          { name: 'Note', value: 'No approved therapeutic claims' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'ALTA-IMMUNE-50',
+            title: 'Default',
+            price: '1500.00',
+            weightGrams: 180,
+            dims: ['5', '5', '13'],
+            stock: 40,
+          },
+        ],
+      },
+      {
+        slug: 'glw-mellow-lemon-massage-oil-roll-on',
+        name: 'GLW Essentials Mellow Lemon Massage Oil Roll-On 10 mL',
+        categorySlug: 'essential-oils',
+        brandSlug: 'glw-essentials',
+        description:
+          'Mellow: a lemon massage oil in a 10 mL roll-on bottle. Ingredients (as on the box): Paraffinum Liquidum, Menthol, Citrus Medica Limonum (Lemon) Peel Oil. Roll gently on the forehead and other desired areas. For external use only; keep out of reach of children.',
+        specifications: [
+          { name: 'Scent', value: 'Lemon' },
+          { name: 'Type', value: 'Massage oil, roll-on' },
+          { name: 'Volume', value: '10 mL (0.338 fl oz)' },
+          { name: 'Use', value: 'For external use only' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-MELLOW-LEMON',
+            title: 'Default',
+            price: '299.00',
+            weightGrams: 60,
+            dims: ['3', '3', '11'],
+            stock: 60,
+          },
+        ],
+      },
+      {
+        slug: 'glw-vitality-frankincense-massage-oil-roll-on',
+        name: 'GLW Essentials Vitality Frankincense Massage Oil Roll-On 10 mL',
+        categorySlug: 'essential-oils',
+        brandSlug: 'glw-essentials',
+        description:
+          'Vitality: a frankincense massage oil in a 10 mL roll-on bottle. For external use only; keep out of reach of children.',
+        specifications: [
+          { name: 'Scent', value: 'Frankincense' },
+          { name: 'Type', value: 'Massage oil, roll-on' },
+          { name: 'Volume', value: '10 mL (0.338 fl oz)' },
+          { name: 'Use', value: 'For external use only' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-VITALITY-FRANK',
+            title: 'Default',
+            price: '299.00',
+            weightGrams: 60,
+            dims: ['3', '3', '11'],
+            stock: 60,
+          },
+        ],
+      },
+      {
+        slug: 'glw-dreamy-lavender-massage-oil-roll-on',
+        name: 'GLW Essentials Dreamy Lavender Massage Oil Roll-On 10 mL',
+        categorySlug: 'essential-oils',
+        brandSlug: 'glw-essentials',
+        description:
+          'Dreamy: a lavender massage oil in a 10 mL roll-on bottle. For external use only; keep out of reach of children.',
+        specifications: [
+          { name: 'Scent', value: 'Lavender' },
+          { name: 'Type', value: 'Massage oil, roll-on' },
+          { name: 'Volume', value: '10 mL (0.338 fl oz)' },
+          { name: 'Use', value: 'For external use only' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-DREAMY-LAVENDER',
+            title: 'Default',
+            price: '299.00',
+            weightGrams: 60,
+            dims: ['3', '3', '11'],
+            stock: 60,
+          },
+        ],
+      },
+      {
+        slug: 'glw-breezy-peppermint-massage-oil-roll-on',
+        name: 'GLW Essentials Breezy Peppermint Massage Oil Roll-On 10 mL',
+        categorySlug: 'essential-oils',
+        brandSlug: 'glw-essentials',
+        description:
+          'Breezy: a peppermint massage oil in a 10 mL roll-on bottle. For external use only; keep out of reach of children.',
+        specifications: [
+          { name: 'Scent', value: 'Peppermint' },
+          { name: 'Type', value: 'Massage oil, roll-on' },
+          { name: 'Volume', value: '10 mL (0.338 fl oz)' },
+          { name: 'Use', value: 'For external use only' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-BREEZY-PEPPERMINT',
+            title: 'Default',
+            price: '299.00',
+            weightGrams: 60,
+            dims: ['3', '3', '11'],
+            stock: 60,
+          },
+        ],
+      },
+      {
+        slug: 'glw-rejuvenating-facial-wash-50ml',
+        name: 'GLW Rejuvenating Facial Wash 50 mL',
+        categorySlug: 'skin-care',
+        brandSlug: 'glw-rejuvenating',
+        description:
+          'GLW Rejuvenating Facial Wash with salicylic acid, for removing dirt and excess oil. 50 mL (1.69 fl oz).',
+        specifications: [
+          { name: 'Type', value: 'Facial wash' },
+          { name: 'Volume', value: '50 mL (1.69 fl oz)' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-REJ-WASH-50',
+            title: 'Default',
+            price: '399.00',
+            weightGrams: 80,
+            dims: ['4', '4', '12'],
+            stock: 50,
+          },
+        ],
+      },
+      {
+        slug: 'glw-rejuvenating-exfoliating-toner-50ml',
+        name: 'GLW Rejuvenating Gentle Exfoliating & Pore-Refining Toner 50 mL',
+        categorySlug: 'skin-care',
+        brandSlug: 'glw-rejuvenating',
+        description:
+          'GLW Rejuvenating Gentle Exfoliating & Pore-Refining Toner. 50 mL (1.69 fl oz).',
+        specifications: [
+          { name: 'Type', value: 'Toner' },
+          { name: 'Volume', value: '50 mL (1.69 fl oz)' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-REJ-TONER-50',
+            title: 'Default',
+            price: '449.00',
+            weightGrams: 80,
+            dims: ['4', '4', '12'],
+            stock: 50,
+          },
+        ],
+      },
+      {
+        slug: 'glw-rejuvenating-day-cream',
+        name: 'GLW Rejuvenating Day Cream',
+        categorySlug: 'skin-care',
+        brandSlug: 'glw-rejuvenating',
+        description: 'GLW Rejuvenating Day Cream: a lightweight, non-greasy formula, in a jar.',
+        specifications: [
+          { name: 'Type', value: 'Day cream' },
+          { name: 'Texture', value: 'Lightweight, non-greasy' },
+        ],
+        attributeValues: {},
+        variants: [
+          {
+            sku: 'GLW-REJ-DAYCREAM',
+            title: 'Default',
+            price: '499.00',
+            weightGrams: 50,
+            dims: ['6', '6', '4'],
+            stock: 50,
           },
         ],
       },
@@ -370,11 +606,14 @@ async function ensureDemoShop(prisma: PrismaClient, shop: DemoShop): Promise<boo
           name: shop.store.name,
           slug: shop.store.slug,
           description: shop.store.description,
-          email: owner.email,
-          phone: shop.mobile,
+          email: shop.store.email ?? owner.email,
+          phone: shop.store.phone ?? shop.mobile,
+          socialLinks: shop.store.socialLinks ?? {},
           city: shop.warehouse.city,
           province: shop.warehouse.province,
-          settings: { create: {} },
+          settings: {
+            create: shop.store.primaryColor ? { primaryColor: shop.store.primaryColor } : {},
+          },
         },
       });
       const warehouse = await tx.warehouse.create({

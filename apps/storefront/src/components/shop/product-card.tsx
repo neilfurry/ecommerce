@@ -20,13 +20,14 @@ export function ProductCard({ product, className }: { product: Card; className?:
         className,
       )}
     >
-      <div className="relative aspect-square bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-muted">
         {product.thumbnailUrl ? (
+          // Absolute, so a tall photo is cropped to the square instead of stretching the card.
           <img
             src={product.thumbnailUrl}
             alt=""
             loading="lazy"
-            className="size-full object-cover transition-transform group-hover:scale-[1.02]"
+            className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-[1.02]"
           />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
