@@ -93,10 +93,10 @@ const WE_PROVIDE_PHOTOS: Record<string, { file: string; crop?: Crop; alt: string
     },
   ],
 };
-/** The We Provide logo, from the top of its product photos. */
+/** The We Provide logo (the brand's own artwork, trimmed to the diamond). */
 const WE_PROVIDE_LOGO = {
-  file: 'glw-rejuvenating-set.jpg',
-  crop: { left: 465, top: 15, width: 150, height: 150 },
+  file: 'we-provide-logo.jpg',
+  crop: { left: 100, top: 100, width: 1454, height: 1454 },
 };
 
 async function weProvidePhoto(file: string, crop?: Crop): Promise<Buffer> {

@@ -9,6 +9,7 @@ import type {
   FeaturedItems,
   HomePage,
   StoreCard,
+  StorefrontPaymentMethods,
   UpdateBannerRequest,
 } from '@marketplace/validation';
 import type { Readable } from 'node:stream';
@@ -17,6 +18,7 @@ import { ApiException } from '../../common/errors/api.exception';
 import { AppConfig } from '../../config/app-config';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { PlatformSettingsService } from '../settings/platform-settings.service';
 import { FilesService } from '../files/files.service';
 import { processImage } from '../files/image-processor';
 import { storeImageUrl } from './catalog.service';
@@ -62,7 +64,13 @@ export class HomeService {
     private readonly files: FilesService,
     private readonly audit: AuditService,
     private readonly config: AppConfig,
+    private readonly settings: PlatformSettingsService,
   ) {}
+
+  /** Payment methods turned on in checkout settings. */
+  async paymentMethods(): Promise<StorefrontPaymentMethods> {
+    return { methods: (await this.settings.checkout()).paymentMethods };
+  }
 
   async home(user: AuthenticatedUser | undefined): Promise<HomePage> {
     const now = new Date();

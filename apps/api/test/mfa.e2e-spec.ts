@@ -46,7 +46,7 @@ describe('Two-step verification and tokens (e2e)', () => {
           .expect(200)
       ).body,
     );
-    expect(setup.otpauthUrl).toMatch(/^otpauth:\/\/totp\/Marketplace%3A/);
+    expect(setup.otpauthUrl).toMatch(/^otpauth:\/\/totp\/We%20Provide%3A/);
     // Not on until confirmed with a code.
     expect(
       mfaStatusSchema.parse((await client.get('/api/v1/auth/mfa').expect(200)).body).enabled,

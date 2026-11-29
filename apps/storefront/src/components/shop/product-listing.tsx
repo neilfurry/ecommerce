@@ -196,6 +196,16 @@ function FilterPanel({ result, scope }: { result: ProductSearchResult | undefine
             Wholesale prices
           </Label>
         </div>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="filter-bundles"
+            checked={params.get('bundles') === 'true'}
+            onCheckedChange={(v) => set({ bundles: v === true ? 'true' : null })}
+          />
+          <Label htmlFor="filter-bundles" className="font-normal">
+            Bundles only
+          </Label>
+        </div>
       </fieldset>
       <Button
         variant="ghost"
@@ -209,6 +219,7 @@ function FilterPanel({ result, scope }: { result: ProductSearchResult | undefine
             minRating: null,
             inStock: null,
             wholesale: null,
+            bundles: null,
             storeId: scope.storeId ? null : null,
           })
         }
@@ -243,6 +254,7 @@ export function ProductListing({ scope = {}, heading }: { scope?: Scope; heading
     minRating: params.get('minRating') ? Number(params.get('minRating')) : undefined,
     inStock: params.get('inStock') === 'true' ? 'true' : undefined,
     wholesale: params.get('wholesale') === 'true' ? 'true' : undefined,
+    bundles: params.get('bundles') === 'true' ? 'true' : undefined,
     sort,
     page,
     pageSize: 24,

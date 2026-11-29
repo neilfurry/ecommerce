@@ -2,7 +2,7 @@ import { useSession } from '@marketplace/api-client';
 import { UserMenu } from '@marketplace/auth-ui';
 import { APP_NAME } from '@marketplace/config';
 import { Alert, AlertDescription, AlertTitle, BrandMark, SidebarLayout } from '@marketplace/ui';
-import { AlertTriangleIcon, StoreIcon } from 'lucide-react';
+import { AlertTriangleIcon } from 'lucide-react';
 import { Outlet } from 'react-router';
 import { buildNavSections } from './navigation';
 
@@ -40,7 +40,7 @@ export function SellerLayout() {
     <SidebarLayout
       appName="Seller Center"
       appTagline={session.data?.user.seller?.businessName ?? APP_NAME}
-      logo={<BrandMark icon={StoreIcon} />}
+      logo={<BrandMark />}
       sections={buildNavSections(session.data?.user.permissions ?? [])}
       headerActions={<UserMenu />}
       content={<Page />}

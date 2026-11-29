@@ -193,7 +193,15 @@ describe('Product bundles (e2e)', () => {
     expect(found.items.find((c) => c.id === bundleId)).toMatchObject({
       isBundle: true,
       inStock: true,
+      // One option, so a product card can add it straight to the cart.
+      quickAdd: { variantId: page.variants[0]!.id, quantity: 1 },
     });
+    const onlyBundles = productSearchResultSchema.parse(
+      (await request(app).get('/api/v1/catalog/products?bundles=true&pageSize=60').expect(200))
+        .body,
+    );
+    expect(onlyBundles.items.length).toBeGreaterThan(0);
+    expect(onlyBundles.items.every((c) => c.isBundle)).toBe(true);
   });
 
   it('holds, ships and restocks the items inside an ordered bundle, never more than they allow', async () => {

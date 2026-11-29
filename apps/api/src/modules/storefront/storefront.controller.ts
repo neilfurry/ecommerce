@@ -33,6 +33,7 @@ import {
   bannerInputSchema,
   featuredItemsSchema,
   homePageSchema,
+  storefrontPaymentMethodsSchema,
   productSearchQuerySchema,
   productSearchResultSchema,
   putFeaturedProductsSchema,
@@ -130,6 +131,14 @@ export class StorefrontController {
   @ApiOkResponse({ schema: zodToOpenApi(homePageSchema) })
   homePage(@CurrentUser() user: AuthenticatedUser | undefined) {
     return this.home.home(user);
+  }
+
+  @Get('payment-methods')
+  @Public()
+  @ApiOperation({ summary: 'Payment methods turned on in checkout settings' })
+  @ApiOkResponse({ schema: zodToOpenApi(storefrontPaymentMethodsSchema) })
+  paymentMethods() {
+    return this.home.paymentMethods();
   }
 
   @Get('banners/:id/image')

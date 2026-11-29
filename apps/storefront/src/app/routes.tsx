@@ -34,6 +34,7 @@ import { SignInPage } from '../pages/auth/sign-in-page';
 import { SignUpPage } from '../pages/auth/sign-up-page';
 import { VerifyEmailPage } from '../pages/auth/verify-email-page';
 import { HomePage } from '../pages/home-page';
+import { AboutPage, ContactPage, HelpPage } from '../pages/info-pages';
 import { MockPayPage } from '../pages/pay/mock-pay-page';
 import { StatusPage } from '../pages/status-page';
 
@@ -66,6 +67,9 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'status', element: <StatusPage /> },
+          { path: 'about', element: <AboutPage /> },
+          { path: 'contact', element: <ContactPage /> },
+          { path: 'help/:topic', element: <HelpPage /> },
           { path: 'search', element: <SearchPage /> },
           { path: 'c/:slug', element: <CategoryPage /> },
           { path: 'p/:productId/:slug?', element: <ProductPage /> },

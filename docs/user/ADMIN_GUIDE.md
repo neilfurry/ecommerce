@@ -97,6 +97,20 @@ _Analytics_ shows sales, orders, conversion, refunds, top products and sellers f
 range by day, week, month or year, with exports to Excel, CSV and PDF. Figures are live from
 the database.
 
+### Newsletter
+
+_Engagement › Newsletter_ lists shoppers who signed up in the storefront footer (they must tick
+the consent box). Search by email, filter by status, and use **Unsubscribe** when someone asks
+to stop receiving emails (**Subscribe again** undoes it). Export the subscribed addresses to your
+mailing tool; the marketplace does not send newsletters itself.
+
+### Storefront look
+
+Deals in the green bar at the top of the storefront are the running marketplace-wide campaigns
+(_Engagement › Campaigns_). _Featured Products_ on the home page are the ones chosen under
+_Sales › Storefront content_; the payment methods in the footer follow the checkout
+settings.
+
 ## 6. Security reminders
 
 - Never share your account or recovery codes; staff accounts are personal.

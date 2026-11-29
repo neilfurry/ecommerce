@@ -71,6 +71,7 @@ const PUBLIC_ROUTES = [
   'GET /storefront/banners/:id/image',
   'GET /storefront/campaigns',
   'GET /storefront/home',
+  'GET /storefront/payment-methods',
   'GET /stores/:id/:kind',
   'GET /stores/by-slug/:slug',
   'GET /stores/slug-availability',
@@ -96,6 +97,8 @@ const PUBLIC_ROUTES = [
   'POST /pricing/quote',
   'POST /shipping/webhooks/mock-courier',
   'POST /storefront/affiliate-clicks',
+  // Rate-limited, needs consent, same answer whether or not the address is listed.
+  'POST /storefront/newsletter',
 ];
 
 /** Any signed-in account: the caller's own session, settings and notifications. */

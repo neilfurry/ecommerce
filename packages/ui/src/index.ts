@@ -32,7 +32,7 @@ export {
   type SidebarNavSection,
 } from './layouts/sidebar-layout';
 
-export { BrandMark } from './patterns/brand-mark';
+export { BrandLogo, BrandMark } from './patterns/brand-mark';
 export { EmptyState, type EmptyStateProps } from './patterns/empty-state';
 export { RouteError } from './patterns/route-error';
 export { ErrorState, type ErrorStateProps } from './patterns/error-state';

@@ -4,6 +4,7 @@ import {
   customerAddressListSchema,
   customerAddressSchema,
   homePageSchema,
+  storefrontPaymentMethodsSchema,
   locationListSchema,
   myReviewsSchema,
   orderDetailSchema,
@@ -459,6 +460,14 @@ describe('Storefront (e2e)', () => {
       expect(home.categories.length).toBeGreaterThan(0);
       expect(home.bestSellers.length).toBeGreaterThan(0);
       expect(home.recommended.length).toBeGreaterThan(0);
+      // The footer's payment methods follow the checkout settings.
+      const methods = storefrontPaymentMethodsSchema.parse(
+        (await guest.get('/api/v1/storefront/payment-methods').expect(200)).body,
+      );
+      const settings = (await admin.get('/api/v1/settings').expect(200)).body as {
+        checkout: { paymentMethods: string[] };
+      };
+      expect(methods.methods).toEqual(settings.checkout.paymentMethods);
       const imageRes = await guest
         .get(new URL(created.body.imageUrl, 'http://x').pathname)
         .expect(200);

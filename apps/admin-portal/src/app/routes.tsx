@@ -10,7 +10,6 @@ import {
 import { APP_NAME } from '@marketplace/config';
 import type { Permission } from '@marketplace/shared-types';
 import { BrandMark, NotFound, RouteError } from '@marketplace/ui';
-import { ShieldCheckIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { DEV_TOOLS_UI_ENABLED } from '../lib/env';
@@ -81,11 +80,12 @@ import { StoresPage } from '../pages/stores/stores-page';
 import { UserDetailPage } from '../pages/users/user-detail-page';
 import { UsersPage } from '../pages/users/users-page';
 import { WholesalePage } from '../pages/wholesale/wholesale-page';
+import { NewsletterPage } from '../pages/marketing/newsletter-page';
 import { AdminLayout, HomeRedirect } from './admin-layout';
 
 const brand = (
   <>
-    <BrandMark icon={ShieldCheckIcon} className="bg-foreground text-background" />
+    <BrandMark className="size-12" />
     <span>{APP_NAME} Admin Console</span>
   </>
 );
@@ -239,6 +239,7 @@ export function buildRoutes(devToolsEnabled: boolean): RouteObject[] {
                 { path: 'campaigns', element: guarded('marketing.manage', <CampaignsPage />) },
                 { path: 'loyalty', element: guarded('loyalty.manage', <LoyaltyPage />) },
                 { path: 'affiliates', element: guarded('affiliates.manage', <AffiliatesPage />) },
+                { path: 'newsletter', element: guarded('marketing.manage', <NewsletterPage />) },
                 { path: 'support', element: guarded('support.read', <SupportTicketsPage />) },
                 {
                   path: 'support/:ticketId',

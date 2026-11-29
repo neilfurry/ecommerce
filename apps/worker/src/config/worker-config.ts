@@ -38,7 +38,7 @@ export const workerEnvSchema = z
     SMTP_SECURE: envBoolean(false),
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
-    MAIL_FROM: z.string().min(3).default('Marketplace <no-reply@marketplace.local>'),
+    MAIL_FROM: z.string().min(3).default('We Provide <no-reply@marketplace.local>'),
     SMS_PROVIDER: z.enum(['mock', 'semaphore']).default('mock'),
     SEMAPHORE_API_KEY: z.string().optional(),
     SEMAPHORE_SENDER_NAME: z.string().max(11).optional(),

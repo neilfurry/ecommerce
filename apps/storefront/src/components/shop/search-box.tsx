@@ -45,7 +45,7 @@ export function SearchBox({ className }: { className?: string }) {
           id={`${listId}-input`}
           type="search"
           value={value}
-          placeholder="Search products, stores and categories"
+          placeholder="Search for products..."
           autoComplete="off"
           role="combobox"
           aria-expanded={open && any}
@@ -58,9 +58,13 @@ export function SearchBox({ className }: { className?: string }) {
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
           onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-          className="h-10 w-full min-w-0 rounded-l-md border border-r-0 bg-background px-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 w-full min-w-0 rounded-l-full border border-r-0 bg-card pr-3 pl-5 text-sm placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button type="submit" className="h-10 rounded-l-none px-3" aria-label="Search">
+        <Button
+          type="submit"
+          className="h-10 rounded-l-none rounded-r-full pr-4 pl-3"
+          aria-label="Search"
+        >
           <SearchIcon aria-hidden="true" />
         </Button>
       </div>

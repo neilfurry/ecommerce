@@ -63,6 +63,16 @@ export const shopKeys = {
 
 // ---- Browsing ------------------------------------------------------------------------------
 
+/** Payment methods turned on in checkout settings (the storefront footer). */
+export function usePaymentMethods() {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [...shopKeys.home, 'payment-methods'],
+    queryFn: ({ signal }) => client.shop.paymentMethods(signal),
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useHomePage() {
   const client = useApiClient();
   return useQuery({

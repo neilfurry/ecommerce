@@ -38,6 +38,7 @@ import {
   type GuestCartRequest,
   type HomePage,
   homePageSchema,
+  storefrontPaymentMethodsSchema,
   type LocationDto,
   locationListSchema,
   type ModerateReviewRequest,
@@ -101,6 +102,8 @@ export function createShopClient(request: Request) {
   return {
     home: (signal?: AbortSignal): Promise<HomePage> =>
       request('/storefront/home', { schema: homePageSchema, signal }),
+    paymentMethods: (signal?: AbortSignal) =>
+      request('/storefront/payment-methods', { schema: storefrontPaymentMethodsSchema, signal }),
     search: (query: ProductSearchQueryInput, signal?: AbortSignal): Promise<ProductSearchResult> =>
       request('/catalog/products', {
         query: asQuery(query),

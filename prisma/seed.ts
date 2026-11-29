@@ -21,7 +21,11 @@ import {
   ensureUser,
   syncRolesAndPermissions,
 } from './src/seed-identity';
-import { ensureDemoBundles, ensureWeProvideBundles } from './src/seed-bundles';
+import {
+  ensureDemoBundles,
+  ensureWeProvideBundles,
+  ensureWeProvideHighlights,
+} from './src/seed-bundles';
 import { ensureCatalogReference, ensureDemoCatalog } from './src/seed-catalog';
 import { importLocations, readPsgcFile } from './src/locations';
 import { ensureDefaultCommission, ensureDemoStorefront } from './src/seed-storefront';
@@ -86,6 +90,8 @@ async function main(): Promise<void> {
       if (await ensureDemoBundles(prisma)) console.log('Demo bundle created.');
       const weProvide = await ensureWeProvideBundles(prisma);
       if (weProvide > 0) console.log(`We Provide bundles created (${weProvide}).`);
+      await ensureWeProvideHighlights(prisma);
+      console.log('We Provide featured products synchronised.');
     }
   } finally {
     await prisma.$disconnect();

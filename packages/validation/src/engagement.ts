@@ -21,6 +21,7 @@ import {
 import { z } from 'zod';
 import { decimalStringSchema, paginationQuerySchema } from './common';
 import { paginatedSchema } from './dev-tools';
+import { emailAddressSchema } from './identity';
 
 /**
  * Contracts for marketing and customer engagement (Phase 7): campaigns, loyalty points,
@@ -440,6 +441,42 @@ export const affiliateClickSchema = z
   })
   .strict();
 export type AffiliateClickRequest = z.input<typeof affiliateClickSchema>;
+
+// ---- Newsletter sign-ups ----------------------------------------------------------------------
+
+export const NEWSLETTER_STATUSES = ['SUBSCRIBED', 'UNSUBSCRIBED'] as const;
+export const newsletterStatusSchema = z.enum(NEWSLETTER_STATUSES);
+export type NewsletterStatus = z.infer<typeof newsletterStatusSchema>;
+
+/** POST /storefront/newsletter: the visitor must agree to receive emails. */
+export const newsletterSignupSchema = z
+  .object({
+    email: emailAddressSchema,
+    consent: z.literal(true, 'Agree to receive emails to subscribe'),
+  })
+  .strict();
+export type NewsletterSignupRequest = z.input<typeof newsletterSignupSchema>;
+/** The same answer whether or not the address was already on the list. */
+export const newsletterSignupResultSchema = z.object({ subscribed: z.literal(true) });
+
+export const newsletterSubscriberSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  status: newsletterStatusSchema,
+  source: z.string(),
+  customer: z.boolean(),
+  consentedAt: z.iso.datetime(),
+  unsubscribedAt: z.iso.datetime().nullable(),
+});
+export type NewsletterSubscriberDto = z.infer<typeof newsletterSubscriberSchema>;
+export const newsletterSubscriberListSchema = paginatedSchema(newsletterSubscriberSchema);
+export type NewsletterSubscriberList = z.infer<typeof newsletterSubscriberListSchema>;
+export const newsletterSubscriberQuerySchema = paginationQuerySchema.extend({
+  status: newsletterStatusSchema.optional(),
+  search: z.string().trim().max(100).optional(),
+});
+export type NewsletterSubscriberQuery = z.input<typeof newsletterSubscriberQuerySchema>;
+export const newsletterStatusChangeSchema = z.object({ status: newsletterStatusSchema }).strict();
 
 // ---- Reviews: replies, reports, seller ratings ------------------------------------------------
 

@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import '@fontsource-variable/playfair-display';
 import './styles.css';
 import { initBrowserErrorReporting } from '@marketplace/ui';
 import { StrictMode } from 'react';

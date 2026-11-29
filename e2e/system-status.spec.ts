@@ -14,7 +14,7 @@ async function expectAllComponentsUp(page: Page) {
 test.describe('Storefront', () => {
   test('home page renders and links to live status @responsive', async ({ page }) => {
     await page.goto(STOREFRONT);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('trusted sellers');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Wellness Begins');
     await page.getByRole('link', { name: 'System status' }).click();
     await expect(page).toHaveURL(`${STOREFRONT}/status`);
     await expectAllComponentsUp(page);
