@@ -201,3 +201,25 @@ export async function ensureWeProvideBundles(prisma: PrismaClient): Promise<numb
   }
   return created;
 }
+
+/**
+ * We Provide theme demo: the store's products first among the featured products. Leaves them
+ * alone once created, so admins can reorder or remove them.
+ */
+export async function ensureWeProvideHighlights(prisma: PrismaClient): Promise<void> {
+  const store = await prisma.store.findFirst({ where: { slug: 'we-provide' } });
+  if (!store) return;
+  const products = await prisma.product.findMany({
+    where: { storeId: store.id, status: 'ACTIVE' },
+    orderBy: [{ type: 'desc' }, { createdAt: 'asc' }],
+    take: 10,
+  });
+  for (const [index, product] of products.entries()) {
+    await prisma.featuredProduct.upsert({
+      where: { productId: product.id },
+      // Before the other demo picks (positions 0 and up).
+      create: { productId: product.id, position: index - products.length },
+      update: {},
+    });
+  }
+}

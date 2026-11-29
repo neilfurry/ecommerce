@@ -15,8 +15,11 @@ For customers of the marketplace at `https://shop.<your-domain>`.
 
 ## 2. Finding products
 
-- Search from the top bar (suggestions appear as you type), or browse **categories** and
-  **stores**. Filter and sort by price, newest or rating.
+- Search from the top bar (suggestions appear as you type), or browse **categories** (the
+  _Shop_ and _Wellness_ menus) and **stores**. Filter and sort by price, newest or rating; tick
+  _Bundles only_ to see bundles.
+- Products with a single option have **Add to Cart** right on the card; others show _Choose
+  options_ and open the product page. The heart saves a product to your wishlist.
 - A product page shows the price (VAT-inclusive), stock, variants, delivery estimate,
   reviews and the store's rating. Add items to your **wishlist** to buy later.
 - Approved wholesale customers see wholesale prices and minimum quantities.
@@ -70,6 +73,10 @@ from verified purchases only; one per item. You can edit your review later.
 
 _Help center_: open a ticket about an order (it goes to the store, and the marketplace can step
 in) or a general question; attach photos; follow the conversation there.
+
+_FAQs_, _Shipping_ and _Returns & Refunds_ (in the footer) answer common questions, and
+_Contact Us_ lists our phone numbers and email. Join the newsletter at the bottom of any page
+(tick the consent box); ask support to unsubscribe you at any time.
 
 ## 9. Staying safe
 

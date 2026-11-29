@@ -4,7 +4,6 @@ import { APP_NAME } from '@marketplace/config';
 import { BrandMark, Button, SidebarLayout } from '@marketplace/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ShieldCheckIcon } from 'lucide-react';
 import { Navigate } from 'react-router';
 import { buildNavSections } from './navigation';
 
@@ -15,7 +14,7 @@ export function AdminLayout({ devToolsEnabled }: { devToolsEnabled: boolean }) {
     <SidebarLayout
       appName="Admin Console"
       appTagline={APP_NAME}
-      logo={<BrandMark icon={ShieldCheckIcon} className="bg-foreground text-background" />}
+      logo={<BrandMark />}
       sections={buildNavSections(devToolsEnabled, session.data?.user.permissions ?? [])}
       headerActions={<UserMenu />}
     />
@@ -42,7 +41,7 @@ function MfaEnrollmentRequired() {
   const queryClient = useQueryClient();
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center gap-4 p-6">
-      <BrandMark icon={ShieldCheckIcon} className="bg-foreground text-background" />
+      <BrandMark className="size-14" />
       <h1 className="text-2xl font-semibold">Turn on two-step verification</h1>
       <p className="text-muted-foreground">
         Staff accounts can reach payouts, refunds and customer data, so the Admin Console asks for a

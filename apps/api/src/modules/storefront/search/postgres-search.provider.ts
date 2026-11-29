@@ -84,6 +84,7 @@ export class PostgresSearchProvider extends SearchProvider {
     if (request.sellerId) filters.push(Prisma.sql`p."seller_id" = ${request.sellerId}::uuid`);
     if (request.minRating) filters.push(Prisma.sql`p."rating_average" >= ${request.minRating}`);
     if (request.wholesale) filters.push(Prisma.sql`p."wholesale_enabled"`);
+    if (request.bundles) filters.push(Prisma.sql`p."type" = 'BUNDLE'`);
     if (request.minPrice)
       filters.push(Prisma.sql`price."min_price" >= ${request.minPrice}::numeric`);
     if (request.maxPrice)

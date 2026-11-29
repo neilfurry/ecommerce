@@ -1,5 +1,6 @@
 import { createApiClient, createQueryClient } from '@marketplace/api-client';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from './providers';
@@ -59,6 +60,7 @@ describe('storefront routes', () => {
       bestSellers: [],
       recommended: [],
       featuredStores: [],
+      paymentMethods: ['COD', 'GCASH'],
     };
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -68,10 +70,47 @@ describe('storefront routes', () => {
     });
     renderAt('/', fetchImpl as unknown as typeof fetch);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /trusted sellers/i }),
+      await screen.findByRole('heading', { level: 1, name: /Wellness Begins/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Groceries/ })).toHaveAttribute('href', '/c/groceries');
-    expect(screen.getByRole('link', { name: 'System status' })).toHaveAttribute('href', '/status');
+    // Only the wellness cards whose category exists, plus bundles.
+    expect(screen.queryByRole('link', { name: /Food Supplements/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Wellness Bundles/ })).toHaveAttribute(
+      'href',
+      '/search?bundles=true',
+    );
+    expect(screen.getByRole('link', { name: 'System Status' })).toHaveAttribute('href', '/status');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+        name: 'About Us',
+      }),
+    ).toHaveAttribute('href', '/about');
+    // Payment methods come from checkout settings.
+    expect(within(screen.getByRole('contentinfo')).getByText('GCash')).toBeInTheDocument();
+    expect(within(screen.getByRole('contentinfo')).queryByText('Maya')).not.toBeInTheDocument();
+  });
+
+  it('signs up for the newsletter only with consent', async () => {
+    const signups: unknown[] = [];
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/storefront/newsletter')) {
+        signups.push(JSON.parse(String(init?.body)));
+        return json({ subscribed: true });
+      }
+      if (url.endsWith('/auth/csrf')) return json({ csrfToken: 'token' });
+      return signedOut();
+    });
+    renderAt('/about', fetchImpl as unknown as typeof fetch);
+    const email = await screen.findByLabelText('Email address');
+    await userEvent.type(email, 'ana@example.ph');
+    await userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/agree/i);
+    expect(signups).toHaveLength(0);
+    await userEvent.click(screen.getByRole('checkbox', { name: /agree to receive emails/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/on the list/i);
+    expect(signups).toEqual([{ email: 'ana@example.ph', consent: true }]);
   });
 
   it('renders live system status from the API', async () => {

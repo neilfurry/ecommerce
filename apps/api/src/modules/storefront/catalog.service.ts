@@ -84,6 +84,7 @@ export class StorefrontCatalogService {
       minRating: query.minRating,
       inStock: query.inStock,
       wholesale: query.wholesale,
+      bundles: query.bundles,
       sort: query.sort,
       page: query.page,
       pageSize: query.pageSize,

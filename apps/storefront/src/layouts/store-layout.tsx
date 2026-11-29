@@ -2,50 +2,56 @@ import { APP_NAME } from '@marketplace/config';
 import { useApiClient, useEngagement, useSession } from '@marketplace/api-client';
 import { UserMenu } from '@marketplace/auth-ui';
 import {
-  BrandMark,
+  BrandLogo,
   Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@marketplace/ui';
-import {
-  BellIcon,
-  HeartIcon,
-  MenuIcon,
-  PackageIcon,
-  ShoppingCartIcon,
-  UserIcon,
-} from 'lucide-react';
+import { BellIcon, ChevronDownIcon, MenuIcon, ShoppingCartIcon, UserIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
-import { CategoryMenu } from '../components/shop/category-menu';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import {
+  AnnouncementBar,
+  NewsletterBand,
+  SiteFooter,
+  TrustStrip,
+} from '../components/brand/site-chrome';
+import { BUNDLES_PATH, WELLNESS_ROOT_SLUG } from '../lib/brand';
 import { captureAffiliate } from '../lib/affiliate';
 import { useCategoryTree } from '../hooks/use-category-tree';
 import { SearchBox } from '../components/shop/search-box';
 import { useShoppingCart } from '../hooks/use-shopping-cart';
 
+/** A header icon with its label underneath (Account, Cart), as in the brand design. */
+const headerIconClass =
+  'relative flex flex-col items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-foreground/90 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
 function CartButton() {
   const { count } = useShoppingCart();
   return (
-    <Button asChild variant="ghost" size="sm" className="relative">
-      <Link
-        to="/cart"
-        aria-label={count > 0 ? `Cart, ${count} item${count === 1 ? '' : 's'}` : 'Cart'}
+    <Link
+      to="/cart"
+      className={headerIconClass}
+      aria-label={count > 0 ? `Cart, ${count} item${count === 1 ? '' : 's'}` : 'Cart'}
+    >
+      <ShoppingCartIcon className="size-6" strokeWidth={1.5} aria-hidden="true" />
+      <span className="hidden sm:inline">Cart</span>
+      <span
+        aria-hidden="true"
+        className="absolute -top-0.5 right-0 flex min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-foreground"
       >
-        <ShoppingCartIcon aria-hidden="true" />
-        <span className="hidden lg:inline">Cart</span>
-        {count > 0 ? (
-          <span
-            aria-hidden="true"
-            className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground"
-          >
-            {count > 99 ? '99+' : count}
-          </span>
-        ) : null}
-      </Link>
-    </Button>
+        {count > 99 ? '99+' : count}
+      </span>
+    </Link>
   );
 }
 
@@ -95,7 +101,7 @@ function useAffiliateLinks() {
   }, [location.search, location.pathname, client]);
 }
 
-/** Sign-in links for visitors; account link and menu for signed-in customers. */
+/** Account link and menu for signed-in customers; sign-in links for visitors. */
 function AccountActions() {
   const session = useSession();
   if (session.isPending) return null;
@@ -103,25 +109,116 @@ function AccountActions() {
     return (
       <div className="flex items-center gap-1">
         <NotificationsButton />
-        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-          <Link to="/account">
-            <UserIcon aria-hidden="true" /> <span className="hidden lg:inline">My account</span>
-            <span className="sr-only lg:hidden">My account</span>
-          </Link>
-        </Button>
+        <Link to="/account" className={cn(headerIconClass, 'hidden sm:flex')}>
+          <UserIcon className="size-6" strokeWidth={1.5} aria-hidden="true" />
+          <span>Account</span>
+        </Link>
         <UserMenu />
       </div>
     );
   }
   return (
     <div className="flex items-center gap-1 sm:gap-2">
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/sign-in">Sign in</Link>
-      </Button>
-      <Button asChild size="sm">
+      <Link to="/sign-in" className={headerIconClass}>
+        <UserIcon className="size-6" strokeWidth={1.5} aria-hidden="true" />
+        <span>Sign in</span>
+      </Link>
+      <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
         <Link to="/sign-up">Create account</Link>
       </Button>
     </div>
+  );
+}
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'relative rounded-sm px-1 py-1 text-sm font-medium transition-colors hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+    isActive
+      ? 'text-brand after:absolute after:inset-x-1 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand'
+      : 'text-foreground/85',
+  );
+
+/** A menu item that opens a list of categories. */
+function CategoryDropdown({
+  label,
+  links,
+}: {
+  label: string;
+  links: { to: string; label: string; indent?: boolean; strong?: boolean; divider?: boolean }[];
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex items-center gap-1 rounded-sm px-1 py-1 text-sm font-medium text-foreground/85 hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:text-brand">
+        {label} <ChevronDownIcon className="size-3.5" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-[70vh] w-64 overflow-auto">
+        {links.map((l, i) => (
+          <div key={`${l.to}-${i}`}>
+            {l.divider && i > 0 ? <DropdownMenuSeparator /> : null}
+            <DropdownMenuItem asChild>
+              <Link
+                to={l.to}
+                className={cn(l.strong && 'font-medium', l.indent && 'pl-5 text-muted-foreground')}
+              >
+                {l.label}
+              </Link>
+            </DropdownMenuItem>
+          </div>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Home · Shop ▾ · Best Sellers · Wellness ▾ · About Us · Contact Us */
+function MainNav() {
+  const { roots, childrenOf } = useCategoryTree();
+  const wellness = roots.find((r) => r.slug === WELLNESS_ROOT_SLUG);
+  const shopLinks = [
+    { to: '/search', label: 'All products', strong: true },
+    ...roots.flatMap((root) => [
+      { to: `/c/${root.slug}`, label: root.name, strong: true, divider: true },
+      ...childrenOf(root.id).map((c) => ({ to: `/c/${c.slug}`, label: c.name, indent: true })),
+    ]),
+  ];
+  const wellnessLinks = wellness
+    ? [
+        { to: `/c/${wellness.slug}`, label: `All ${wellness.name}`, strong: true },
+        ...childrenOf(wellness.id).map((c) => ({ to: `/c/${c.slug}`, label: c.name })),
+        { to: BUNDLES_PATH, label: 'Wellness Bundles' },
+      ]
+    : [];
+  return (
+    <ul className="flex items-center gap-4 lg:gap-7">
+      <li>
+        <NavLink to="/" end className={navLinkClass}>
+          Home
+        </NavLink>
+      </li>
+      <li>
+        <CategoryDropdown label="Shop" links={shopLinks} />
+      </li>
+      <li>
+        <Link to="/search?sort=best_selling" className={navLinkClass({ isActive: false })}>
+          Best Sellers
+        </Link>
+      </li>
+      {wellnessLinks.length > 0 ? (
+        <li>
+          <CategoryDropdown label="Wellness" links={wellnessLinks} />
+        </li>
+      ) : null}
+      <li>
+        <NavLink to="/about" className={navLinkClass}>
+          About Us
+        </NavLink>
+      </li>
+      <li>
+        <NavLink to="/contact" className={navLinkClass}>
+          Contact Us
+        </NavLink>
+      </li>
+    </ul>
   );
 }
 
@@ -138,7 +235,9 @@ function MobileMenu() {
       </SheetTrigger>
       <SheetContent side="left" className="w-80 overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{APP_NAME}</SheetTitle>
+          <SheetTitle className="flex items-center gap-2 font-serif text-heading">
+            <BrandLogo className="size-10" /> {APP_NAME}
+          </SheetTitle>
         </SheetHeader>
         <nav
           aria-label="Mobile"
@@ -146,8 +245,26 @@ function MobileMenu() {
           onClick={() => setOpen(false)}
         >
           <div className="space-y-1">
+            <Link to="/" className="block rounded px-2 py-2 hover:bg-accent">
+              Home
+            </Link>
             <Link to="/search" className="block rounded px-2 py-2 hover:bg-accent">
               All products
+            </Link>
+            <Link
+              to="/search?sort=best_selling"
+              className="block rounded px-2 py-2 hover:bg-accent"
+            >
+              Best sellers
+            </Link>
+            <Link to={BUNDLES_PATH} className="block rounded px-2 py-2 hover:bg-accent">
+              Wellness bundles
+            </Link>
+            <Link to="/about" className="block rounded px-2 py-2 hover:bg-accent">
+              About us
+            </Link>
+            <Link to="/contact" className="block rounded px-2 py-2 hover:bg-accent">
+              Contact us
             </Link>
             {session.data ? (
               <>
@@ -197,89 +314,6 @@ function MobileMenu() {
   );
 }
 
-function Footer() {
-  const { roots } = useCategoryTree();
-  const year = new Date().getFullYear();
-  return (
-    <footer className="mt-12 border-t bg-muted/40">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-        <div className="space-y-2">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <BrandMark /> {APP_NAME}
-          </Link>
-          <p className="text-muted-foreground">
-            Many sellers, one cart. Retail and wholesale prices for shoppers and businesses across
-            the Philippines.
-          </p>
-        </div>
-        <nav aria-label="Shop by category">
-          <h2 className="mb-2 font-semibold">Shop</h2>
-          <ul className="space-y-1.5 text-muted-foreground">
-            {roots.slice(0, 6).map((c) => (
-              <li key={c.id}>
-                <Link to={`/c/${c.slug}`} className="hover:text-foreground hover:underline">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/search?sort=newest" className="hover:text-foreground hover:underline">
-                New arrivals
-              </Link>
-            </li>
-          </ul>
-        </nav>
-        <nav aria-label="Your account">
-          <h2 className="mb-2 font-semibold">Your account</h2>
-          <ul className="space-y-1.5 text-muted-foreground">
-            <li>
-              <Link to="/account/orders" className="hover:text-foreground hover:underline">
-                Orders
-              </Link>
-            </li>
-            <li>
-              <Link to="/account/wishlist" className="hover:text-foreground hover:underline">
-                Wishlist
-              </Link>
-            </li>
-            <li>
-              <Link to="/account/addresses" className="hover:text-foreground hover:underline">
-                Addresses
-              </Link>
-            </li>
-            <li>
-              <Link to="/account/settings" className="hover:text-foreground hover:underline">
-                Wholesale account
-              </Link>
-            </li>
-          </ul>
-        </nav>
-        <div>
-          <h2 className="mb-2 font-semibold">Good to know</h2>
-          <ul className="space-y-1.5 text-muted-foreground">
-            <li className="flex gap-2">
-              <PackageIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> Each store ships
-              its own items.
-            </li>
-            <li className="flex gap-2">
-              <HeartIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> Prices include 12%
-              VAT.
-            </li>
-            <li>
-              <Link to="/status" className="hover:text-foreground hover:underline">
-                System status
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <p className="border-t px-4 py-4 text-center text-xs text-muted-foreground">
-        © {year} {APP_NAME}. Prices in Philippine Peso (₱).
-      </p>
-    </footer>
-  );
-}
-
 export function StoreLayout() {
   const location = useLocation();
   const checkout = location.pathname.startsWith('/checkout');
@@ -292,24 +326,26 @@ export function StoreLayout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <AnnouncementBar />
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6 lg:px-8">
           <MobileMenu />
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2 rounded-md font-semibold"
+            className="shrink-0 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={`${APP_NAME} home`}
           >
-            <BrandMark />
-            <span className="hidden text-lg lg:inline">{APP_NAME}</span>
+            <BrandLogo className="size-14 md:size-20" />
           </Link>
-          <nav aria-label="Main" className="hidden md:block">
-            <CategoryMenu />
-          </nav>
-          {checkout ? <div className="flex-1" /> : <SearchBox className="hidden flex-1 sm:block" />}
-          <div className="ml-auto flex items-center gap-1">
-            <CartButton />
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <nav aria-label="Main" className="hidden md:block">
+              <MainNav />
+            </nav>
+            {checkout ? null : <SearchBox className="hidden w-full max-w-xl sm:block" />}
+          </div>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <AccountActions />
+            <CartButton />
           </div>
         </div>
         {checkout ? null : (
@@ -319,10 +355,16 @@ export function StoreLayout() {
         )}
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 pb-10">
         <Outlet />
       </main>
-      <Footer />
+      {checkout ? null : (
+        <>
+          <TrustStrip />
+          <NewsletterBand />
+        </>
+      )}
+      <SiteFooter />
     </div>
   );
 }

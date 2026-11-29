@@ -2,6 +2,7 @@ import {
   BANNER_PLACEMENTS,
   LOCATION_LEVELS,
   MAX_LINE_QUANTITY,
+  PAYMENT_METHODS,
   PROMOTION_STATUSES,
   REVIEW_STATUSES,
   SEARCH_SORTS,
@@ -134,6 +135,14 @@ export const productCardSchema = z.object({
   flashSale: flashSaleBadgeSchema.nullable(),
   /** A bundle: several items sold together at one price. */
   isBundle: z.boolean().default(false),
+  /**
+   * Set when the product has a single option, so a card can add it to the cart directly
+   * (at the product's minimum order quantity); null means "choose options" on its page.
+   */
+  quickAdd: z
+    .object({ variantId: z.uuid(), quantity: z.number().int().min(1) })
+    .nullable()
+    .default(null),
 });
 export type ProductCard = z.infer<typeof productCardSchema>;
 
@@ -166,6 +175,8 @@ export const productSearchQuerySchema = paginationQuerySchema.extend({
   inStock: booleanQuery,
   /** Only products with wholesale prices. */
   wholesale: booleanQuery,
+  /** Only bundles. */
+  bundles: booleanQuery,
   sort: searchSortSchema.default('relevance'),
 });
 export type ProductSearchQuery = z.infer<typeof productSearchQuerySchema>;
@@ -489,6 +500,8 @@ export const homePageSchema = z.object({
   /** For signed-in customers: based on what they bought, saved and carted; otherwise top rated. */
   recommended: z.array(productCardSchema),
   featuredStores: z.array(storeCardSchema),
+  /** Payment methods turned on in checkout settings (for the footer). */
+  paymentMethods: z.array(z.enum(PAYMENT_METHODS)).default([]),
 });
 export type HomePage = z.infer<typeof homePageSchema>;
 

@@ -1,3 +1,4 @@
+import { SettingsModule } from '../settings/settings.module';
 import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/catalog.module';
 import { FilesModule } from '../files/files.module';
@@ -15,7 +16,7 @@ import { StorefrontCatalogController, StorefrontController } from './storefront.
  * the home page and its administration.
  */
 @Module({
-  imports: [ProductsModule, CatalogModule, FilesModule, UploadLimitsModule],
+  imports: [ProductsModule, CatalogModule, FilesModule, UploadLimitsModule, SettingsModule],
   controllers: [StorefrontCatalogController, StorefrontController],
   providers: [
     PostgresSearchProvider,

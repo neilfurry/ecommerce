@@ -13,6 +13,8 @@ export const buttonVariants = cva(
           'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/30',
         outline:
           'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50',
+        /** Brand brown, for headline calls to action ("Shop now"). */
+        brand: 'bg-brand text-brand-foreground shadow-xs hover:bg-brand/90',
         secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -22,6 +24,7 @@ export const buttonVariants = cva(
         sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
         lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
         icon: 'size-9',
+        pill: 'h-11 rounded-full px-6 text-base has-[>svg]:px-5',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

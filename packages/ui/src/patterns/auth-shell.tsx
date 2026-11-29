@@ -25,7 +25,7 @@ export function AuthShell({ brand, title, description, children, footer }: AuthS
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>
-            <h1 className="text-xl">{title}</h1>
+            <h1 className="font-serif text-2xl text-heading">{title}</h1>
           </CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </CardHeader>

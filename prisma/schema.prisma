@@ -254,6 +254,7 @@ model User {
   notifications          Notification[]
   notificationPrefs      NotificationPreference[]
   pushSubscriptions      PushSubscription[]
+  newsletterSignups      NewsletterSubscriber[]
   templatesUpdated       NotificationTemplate[]
   supportTickets         SupportTicket[]          @relation("TicketCustomer")
   supportAssigned        SupportTicket[]          @relation("TicketAssignee")
@@ -4278,4 +4279,36 @@ model SupportAttachment {
   @@index([ticketId])
   @@index([messageId])
   @@map("support_attachments")
+}
+
+// ---- Newsletter sign-ups (storefront footer) ------------------------------------------------
+
+enum NewsletterStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+
+  @@map("newsletter_status")
+}
+
+/// An email address that asked for offers and wellness tips. One row per address; signing up
+/// again after unsubscribing re-subscribes it. Sending campaigns is outside this table.
+model NewsletterSubscriber {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  /// Stored lower-cased.
+  email          String           @unique @db.VarChar(254)
+  status         NewsletterStatus @default(SUBSCRIBED)
+  /// Where the sign-up came from, e.g. "storefront_footer".
+  source         String           @db.VarChar(40)
+  /// The customer who signed up, when signed in.
+  userId         String?          @map("user_id") @db.Uuid
+  consentedAt    DateTime         @map("consented_at") @db.Timestamptz(3)
+  unsubscribedAt DateTime?        @map("unsubscribed_at") @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("newsletter_subscribers")
 }

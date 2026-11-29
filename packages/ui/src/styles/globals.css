@@ -11,81 +11,104 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * We Provide theme, taken from the brand logo and homepage design: deep leaf green for
+ * actions, the logo's brown and gold for brand accents, warm cream surfaces. Text pairs meet
+ * WCAG AA (body text 13.9:1, muted 5.5:1, white on green 8.4:1, brand brown 5.1:1).
+ */
 :root {
   /* Data visualization: categorical slot 1 (validated reference palette). */
   --chart-series-1: #257de0;
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: oklch(0.99 0.002 250);
-  --foreground: oklch(0.2 0.02 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 260);
+  --background: #fbf7ef;
+  --foreground: #23291f;
+  --card: #fffdf8;
+  --card-foreground: #23291f;
+  --popover: #fffdf8;
+  --popover-foreground: #23291f;
 
-  /* Brand: deep "Philippine sea" blue with a warm sun-yellow accent. */
-  --primary: oklch(0.45 0.15 258);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.01 255);
-  --secondary-foreground: oklch(0.25 0.04 260);
-  --muted: oklch(0.96 0.006 255);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.94 0.06 90);
-  --accent-foreground: oklch(0.3 0.06 70);
+  --primary: #215824;
+  --primary-foreground: #ffffff;
+  --secondary: #f1e9d8;
+  --secondary-foreground: #3e3423;
+  --muted: #f3eee3;
+  --muted-foreground: #6b6355;
+  --accent: #efe5cf;
+  --accent-foreground: #4a3620;
 
-  --destructive: oklch(0.58 0.22 27);
+  /* Brand brown (logo, "Shop now" buttons, headings' accents) and gold. */
+  --brand: #8a6238;
+  --brand-foreground: #ffffff;
+  --gold: #a68b3f;
+  --gold-foreground: #1d1a10;
+  /* Dark green band (announcement bar, newsletter, footer). */
+  --band: #163a1f;
+  --band-foreground: #f4efe2;
+  --heading: #1e4a2a;
+
+  --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.15 155);
+  --success: oklch(0.55 0.13 150);
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.78 0.16 75);
   --warning-foreground: oklch(0.28 0.06 60);
 
-  --border: oklch(0.91 0.008 255);
-  --input: oklch(0.91 0.008 255);
-  --ring: oklch(0.55 0.15 258);
+  --border: #e6dccb;
+  --input: #ddd2bf;
+  --ring: #2e6b33;
 
-  --sidebar: oklch(0.985 0.003 255);
-  --sidebar-foreground: oklch(0.25 0.02 260);
-  --sidebar-primary: oklch(0.45 0.15 258);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.015 255);
-  --sidebar-accent-foreground: oklch(0.25 0.04 260);
-  --sidebar-border: oklch(0.91 0.008 255);
+  --sidebar: #f6f0e3;
+  --sidebar-foreground: #2c3127;
+  --sidebar-primary: #215824;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebe0c9;
+  --sidebar-accent-foreground: #3a2a17;
+  --sidebar-border: #e3d8c4;
 }
 
 .dark {
   --chart-series-1: #338ced;
-  --background: oklch(0.17 0.015 260);
-  --foreground: oklch(0.96 0.005 255);
-  --card: oklch(0.21 0.02 260);
-  --card-foreground: oklch(0.96 0.005 255);
-  --popover: oklch(0.21 0.02 260);
-  --popover-foreground: oklch(0.96 0.005 255);
-  --primary: oklch(0.7 0.13 255);
-  --primary-foreground: oklch(0.18 0.03 260);
-  --secondary: oklch(0.27 0.02 260);
-  --secondary-foreground: oklch(0.96 0.005 255);
-  --muted: oklch(0.27 0.02 260);
-  --muted-foreground: oklch(0.7 0.02 260);
-  --accent: oklch(0.35 0.06 80);
-  --accent-foreground: oklch(0.96 0.03 90);
+  --background: #111a12;
+  --foreground: #e8eee6;
+  --card: #18231a;
+  --card-foreground: #e8eee6;
+  --popover: #18231a;
+  --popover-foreground: #e8eee6;
+  --primary: #8cc98e;
+  --primary-foreground: #0f1a10;
+  --secondary: #243026;
+  --secondary-foreground: #e8eee6;
+  --muted: #212c22;
+  --muted-foreground: #a5ac9f;
+  --accent: #2e3a2c;
+  --accent-foreground: #f1e6cf;
+  --brand: #d4b07c;
+  --brand-foreground: #1d1608;
+  --gold: #d1b56a;
+  --gold-foreground: #1d1a10;
+  --band: #0b150d;
+  --band-foreground: #f4efe2;
+  --heading: #cfe3c9;
   --destructive: oklch(0.65 0.2 25);
   --success: oklch(0.68 0.15 155);
   --warning: oklch(0.8 0.15 80);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.13 255);
-  --sidebar: oklch(0.2 0.018 260);
-  --sidebar-foreground: oklch(0.96 0.005 255);
-  --sidebar-primary: oklch(0.7 0.13 255);
-  --sidebar-primary-foreground: oklch(0.18 0.03 260);
-  --sidebar-accent: oklch(0.27 0.02 260);
-  --sidebar-accent-foreground: oklch(0.96 0.005 255);
+  --ring: #8cc98e;
+  --sidebar: #141e15;
+  --sidebar-foreground: #e8eee6;
+  --sidebar-primary: #8cc98e;
+  --sidebar-primary-foreground: #0f1a10;
+  --sidebar-accent: #243026;
+  --sidebar-accent-foreground: #f1e6cf;
   --sidebar-border: oklch(1 0 0 / 10%);
 }
 
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Headings: an elegant serif, as in the brand design. */
+  --font-serif: 'Playfair Display Variable', ui-serif, Georgia, 'Times New Roman', serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -106,6 +129,13 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-heading: var(--heading);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);

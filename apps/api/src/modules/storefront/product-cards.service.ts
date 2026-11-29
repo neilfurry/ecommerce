@@ -128,6 +128,10 @@ export class ProductCardsService {
       inStock,
       flashSale: flash,
       isBundle: r.type === 'BUNDLE',
+      quickAdd:
+        r.variants.length === 1 && inStock
+          ? { variantId: r.variants[0]!.id, quantity: Math.max(1, r.minOrderQuantity) }
+          : null,
     };
   }
 }

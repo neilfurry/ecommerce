@@ -3,7 +3,7 @@
  * Secrets and environment-specific values belong in environment variables, not here.
  */
 
-export const APP_NAME = 'Marketplace';
+export const APP_NAME = 'We Provide';
 
 /** Philippine market defaults. */
 export const DEFAULT_CURRENCY = 'PHP';

@@ -14,6 +14,8 @@ export interface ProductSearchRequest {
   minRating?: number;
   inStock?: boolean;
   wholesale?: boolean;
+  /** Only bundles (several items sold together at one price). */
+  bundles?: boolean;
   sort: SearchSort;
   page: number;
   pageSize: number;

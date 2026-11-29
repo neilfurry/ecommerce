@@ -17,6 +17,7 @@ import { ApiException } from '../../common/errors/api.exception';
 import { AppConfig } from '../../config/app-config';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { PlatformSettingsService } from '../settings/platform-settings.service';
 import { FilesService } from '../files/files.service';
 import { processImage } from '../files/image-processor';
 import { storeImageUrl } from './catalog.service';
@@ -62,42 +63,52 @@ export class HomeService {
     private readonly files: FilesService,
     private readonly audit: AuditService,
     private readonly config: AppConfig,
+    private readonly settings: PlatformSettingsService,
   ) {}
 
   async home(user: AuthenticatedUser | undefined): Promise<HomePage> {
     const now = new Date();
     const customerId = user?.app === 'storefront' ? user.id : null;
-    const [banners, categories, flashSale, featured, bestSellerIds, recommendedIds, stores] =
-      await Promise.all([
-        this.prisma.homeBanner.findMany({
-          where: { status: 'ACTIVE', ...windowOpen(now) },
-          orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
-        }),
-        this.prisma.category.findMany({
-          where: { status: 'ACTIVE', parentId: null },
-          include: {
-            children: {
-              where: { status: 'ACTIVE' },
-              orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-              select: { id: true, name: true, slug: true },
-            },
+    const [
+      banners,
+      categories,
+      flashSale,
+      featured,
+      bestSellerIds,
+      recommendedIds,
+      stores,
+      checkout,
+    ] = await Promise.all([
+      this.prisma.homeBanner.findMany({
+        where: { status: 'ACTIVE', ...windowOpen(now) },
+        orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
+      }),
+      this.prisma.category.findMany({
+        where: { status: 'ACTIVE', parentId: null },
+        include: {
+          children: {
+            where: { status: 'ACTIVE' },
+            orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+            select: { id: true, name: true, slug: true },
           },
-          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-        }),
-        this.flashSale(now),
-        this.prisma.featuredProduct.findMany({
-          where: { ...windowOpen(now), product: shopperVisible },
-          orderBy: { position: 'asc' },
-          take: SECTION_SIZE,
-        }),
-        this.cards.idsWhere(
-          {},
-          [{ soldCount: 'desc' }, { ratingAverage: 'desc' }, { approvedAt: 'desc' }],
-          SECTION_SIZE,
-        ),
-        this.recommendedIds(customerId),
-        this.featuredStores(),
-      ]);
+        },
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      }),
+      this.flashSale(now),
+      this.prisma.featuredProduct.findMany({
+        where: { ...windowOpen(now), product: shopperVisible },
+        orderBy: { position: 'asc' },
+        take: SECTION_SIZE,
+      }),
+      this.cards.idsWhere(
+        {},
+        [{ soldCount: 'desc' }, { ratingAverage: 'desc' }, { approvedAt: 'desc' }],
+        SECTION_SIZE,
+      ),
+      this.recommendedIds(customerId),
+      this.featuredStores(),
+      this.settings.checkout(),
+    ]);
     const [featuredProducts, bestSellers, recommended] = await Promise.all([
       this.cards.cards(
         featured.map((f) => f.productId),
@@ -121,6 +132,7 @@ export class HomeService {
       bestSellers,
       recommended,
       featuredStores: stores,
+      paymentMethods: checkout.paymentMethods,
     };
   }
 

@@ -96,6 +96,8 @@ const PUBLIC_ROUTES = [
   'POST /pricing/quote',
   'POST /shipping/webhooks/mock-courier',
   'POST /storefront/affiliate-clicks',
+  // Rate-limited, needs consent, same answer whether or not the address is listed.
+  'POST /storefront/newsletter',
 ];
 
 /** Any signed-in account: the caller's own session, settings and notifications. */

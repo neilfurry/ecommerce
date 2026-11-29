@@ -1,5 +1,10 @@
 import {
   activeCampaignListSchema,
+  newsletterSignupResultSchema,
+  newsletterSubscriberListSchema,
+  newsletterSubscriberSchema,
+  type NewsletterSignupRequest,
+  type NewsletterStatus,
   adminLoyaltyAccountListSchema,
   adminLoyaltyAccountSchema,
   type AffiliateApplication,
@@ -118,6 +123,8 @@ export function createEngagementClient(request: Request) {
         get('/storefront/campaigns', activeCampaignListSchema, { storeId }, signal),
       affiliateClick: (code: string, landingPath: string) =>
         send('POST', '/storefront/affiliate-clicks', ok, { code, landingPath }),
+      newsletterSignUp: (body: NewsletterSignupRequest) =>
+        send('POST', '/storefront/newsletter', newsletterSignupResultSchema, body),
       storeRatings: (storeId: string, signal?: AbortSignal) =>
         get(`/catalog/stores/${id(storeId)}/ratings`, sellerRatingSummarySchema, undefined, signal),
       reportReview: (reviewId: string, body: ReportReviewRequest) =>
@@ -231,6 +238,12 @@ export function createEngagementClient(request: Request) {
         ),
       affiliates: (query: EngagementQuery, signal?: AbortSignal) =>
         get('/affiliates', affiliateAccountListSchema, query, signal),
+      newsletterSubscribers: (query: EngagementQuery, signal?: AbortSignal) =>
+        get('/newsletter/subscribers', newsletterSubscriberListSchema, query, signal),
+      setNewsletterStatus: (subscriberId: string, status: NewsletterStatus) =>
+        send('PATCH', `/newsletter/subscribers/${id(subscriberId)}`, newsletterSubscriberSchema, {
+          status,
+        }),
       reviewAffiliate: (affiliateId: string, body: ReviewAffiliateRequest) =>
         send('PATCH', `/affiliates/${id(affiliateId)}`, affiliateAccountSchema, body),
       affiliateConversions: (affiliateId: string, query: EngagementQuery, signal?: AbortSignal) =>
